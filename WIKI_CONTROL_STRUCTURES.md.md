@@ -98,9 +98,9 @@ case constant2:
 
 **Important Characteristics:**
 - **Fall-through behavior**: Execution continues to next case unless explicitly handled
-- **No break statements**: B doesn't have `break` - use other control flow
+- **No break statements**: B doesn't have `break` - use goto or other control flow
 - **Integer constants only**: Case labels must be constant integer expressions
-- **No default case**: B doesn't have `default` keyword
+- **Default case**: Optional `default:` case executes when no other case matches
 
 ### Switch Implementation
 
@@ -113,6 +113,8 @@ case 1:
     stmt1;
 case 2:
     stmt2;
+default:
+    stmt_default;
 }
 ```
 
@@ -431,7 +433,7 @@ main() {
     case '-':
         result = a - b;
         goto compute_done;
-    case '*':
+    case '**':
         result = a * b;
         goto compute_done;
     case '/':
@@ -531,6 +533,12 @@ done:
 ## See Also
 
 - [B Programming Language Reference](B_LANGUAGE.md)
+- [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
+- [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Functions](WIKI_FUNCTIONS.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
+- [Examples](WIKI_EXAMPLES.md)
