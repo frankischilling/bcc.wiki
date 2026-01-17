@@ -28,7 +28,8 @@ arr[5] = 42;     // Access word at index 5
 
 ```b
 // B (word-addressed):
-auto ptr = &variable;    // ptr holds word index
+auto ptr;
+ptr = &variable;         // ptr holds word index
 ptr = ptr + 1;           // moves to next word (16-bit step)
 
 // Equivalent in bytes would be:
@@ -82,6 +83,51 @@ get_matrix(matrix, i, j) {
 set_matrix(matrix, i, j, value) {
     matrix[i * 4 + j] = value;
 }
+```
+
+---
+
+## Lvalues and Rvalues
+
+B has a crucial distinction between **lvalues** (locations that can be assigned to) and **rvalues** (values that can be read):
+
+### Lvalue Contexts
+An lvalue represents a memory location that can be assigned to:
+
+```b
+auto x;              // x is an lvalue
+arr[5] = 42;         // arr[5] is an lvalue
+*ptr = 100;          // *ptr is an lvalue
+```
+
+### Rvalue Contexts
+An rvalue represents a value that can be read:
+
+```b
+auto y;
+y = x;               // x produces an rvalue
+y = arr[5];          // arr[5] produces an rvalue
+y = *ptr;            // *ptr produces an rvalue
+```
+
+### Address-of Operator (&)
+The `&` operator converts an lvalue to an rvalue containing its address:
+
+```b
+auto x;
+auto ptr;
+ptr = &x;            // &x produces the address of x (rvalue)
+```
+
+### Indirection Operator (*)
+The `*` operator converts an address (rvalue) to an lvalue:
+
+```b
+auto ptr;
+auto value;
+ptr = &x;            // ptr holds address of x
+*ptr = 42;           // *ptr is lvalue, assigns to x
+value = *ptr;        // *ptr is rvalue, reads from x
 ```
 
 ---
@@ -792,6 +838,12 @@ main() {
 ## See Also
 
 - [B Programming Language Reference](B_LANGUAGE.md)
+- [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
+- [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Control Structures](WIKI_CONTROL_STRUCTURES.md)
 - [Functions](WIKI_FUNCTIONS.md)
+- [Examples](WIKI_EXAMPLES.md)
