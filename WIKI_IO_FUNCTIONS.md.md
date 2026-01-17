@@ -18,10 +18,12 @@ putchar(character) → character
 putchar(`A');              // Output 'A'
 putchar(65);               // Output 'A' (ASCII value)
 putchar(`H'); putchar(`i'); putchar('*n');  // Output "Hi" + newline
+putchar('hi!');            // Outputs "hi!" (multi-byte character constant)
 ```
 
 **Implementation Notes:**
 - Returns the character written
+- Emits each non-zero byte packed into the word (so multi-character constants print multiple bytes)
 - No error indication
 - Buffers output for efficiency
 
@@ -114,7 +116,7 @@ printf("%s*n", string_ptr);
 **String Format:**
 - Strings are word arrays
 - Terminated by `*e` (EOT), not `\0`
-- Characters may be packed 1-2 per word
+- Character constants can pack up to 4 ASCII bytes into one word (right-justified)
 
 ---
 
