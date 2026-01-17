@@ -428,7 +428,40 @@ main() {
 }
 ```
 
+
+```b
+/* Drive TSS SYSTEM? by writing to output unit -1 */
+main() {
+    extrn wr.unit;
+    auto opts, fname;
+
+    opts = "(w)";
+    fname = "file";
+
+    wr.unit = -1;                    // send output to TSS SYSTEM? unit
+    printf("./rj %s ident;%s*n", opts, fname);
+}
+```
+
 ---
+
+## TSS System Call Smoke Test
+
+Minimal check that `system` executes a command line and how to decode the wait status:
+```b
+main() {
+    auto rc, ec;
+    rc = system("/bin/echo hello TSS*n");
+    ec = (rc >> 8) & 0377;
+    printf("wait status=%d, exit=%d*n", rc, ec);
+}
+```
+
+Expected output:
+```
+hello TSS
+wait status=0, exit=0
+```
 
 ## Character Processing
 
