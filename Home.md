@@ -40,7 +40,7 @@ Complete guide to B syntax, operators, and features
 The complete `libb.a` standard library:
 - [I/O Functions](WIKI_IO_FUNCTIONS.md)
 - [String Operations](WIKI_STRING_OPERATIONS.md)
-- [File I/O](B_LANGUAGE.md#file-io)
+- [File I/O](WIKI_FILE_IO.md)
 - [System Calls](B_LANGUAGE.md#system-functions)
 
 
