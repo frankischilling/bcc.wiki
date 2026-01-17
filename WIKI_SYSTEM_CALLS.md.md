@@ -840,3 +840,4 @@ limited_fork() {
 - [File I/O](WIKI_FILE_IO.md)
 - [I/O Functions](WIKI_IO_FUNCTIONS.md)
 - [String Operations](WIKI_STRING_OPERATIONS.md)
+- [Examples](WIKI_EXAMPLES.md)
