@@ -505,7 +505,7 @@ if (chdir("/tmp") < 0) {
 2. **File I/O**: `open`, `close`, `read`, `write`, `creat`, `seek`
 3. **Buffered I/O**: `fopen`, `fclose`, `getc`, `putc`, `getw`, `putw`
 4. **String Operations**: `char`, `lchar`
-5. **Process Control**: `fork`, `wait`, `execl`, `execv`, `system`, `exit`
+5. **Process Control & Interop**: `fork`, `wait`, `execl`, `execv`, `system`, `callf`, `exit`
 6. **Memory Management**: `alloc`
 7. **File System**: `chdir`, `chmod`, `chown`, `link`, `unlink`, `stat`
 8. **System Info**: `getuid`, `setuid`, `time`, `ctime`
@@ -544,6 +544,7 @@ if (chdir("/tmp") < 0) {
 | `execl` | `(path, ...) → -1` | Execute with arg list |
 | `execv` | `(path, argv) → -1` | Execute with arg array |
 | `exit` | `(status) → noreturn` | Exit program |
+| `callf` | `(name, a1...a10) → status` | Call Fortran/GMAP/C routine by name (addresses only; up to 10 args; tries `name` then `name_`) |
 | `fclose` | `(fd) → 0/-1` | Close buffered file |
 | `flush` | `(fd) → 0` | Flush file buffers |
 | `fopen` | `(name, mode) → fd` | Open buffered file |
@@ -580,10 +581,24 @@ if (chdir("/tmp") < 0) {
 | `stime` | `(buf) → 0` | Set system time |
 | `stty` | `(fd, buf) → 0/-1` | Set terminal modes |
 | `system` | `(cmd) → status` | Execute command line without a shell; returns raw wait status (`(rc>>8)&0377` for exit code) |
+| `B_CALLF_LIB` | env var | `:`-separated `.so` list to preload for `callf` symbol lookup (loaded with `dlopen` RTLD_GLOBAL) |
 | `time` | `(buf) → 0` | Get current time |
 | `unlink` | `(path) → 0/-1` | Delete file |
 | `wait` | `() → pid` | Wait for child process |
 | `write` | `(fd, buf, n) → count` | Write to file |
+
+### Fortran interop quickstart
+```bash
+# 1) Write a shim (example in repo: shim.f90)
+gfortran -shared -fPIC shim.f90 -o libtssshim.so
+
+# 2) Run B code with the library preloaded for callf:
+B_CALLF_LIB=./libtssshim.so ./your_program
+
+# 3) Call from B using string names + addresses:
+callf("sin2", &x, &y);
+callf("itimez", &t);
+```
 
 ---
 
