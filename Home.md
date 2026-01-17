@@ -31,7 +31,7 @@ main() {
 
 ### [Language Reference](B_LANGUAGE.md)
 Complete guide to B syntax, operators, and features
-- [Data Types & Literals](B_LANGUAGE.md#data-types-and-literals)
+- [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Control Structures](B_LANGUAGE.md#control-structures)
 - [Functions](B_LANGUAGE.md#functions)
 - [Arrays & Pointers](B_LANGUAGE.md#arrays-and-pointers)
