@@ -8,9 +8,14 @@ B is a **typeless programming language** - all data is represented as machine "w
 
 ```b
 // In B, everything is a 16-bit signed integer
-auto x = 42;        // x holds the value 42
-auto y = 'A';       // y holds 65 (ASCII value of 'A')
-auto z = "hi";      // z holds address of string
+auto x;
+x = 42;             // x holds the value 42
+
+auto y;
+y = 'A';            // y holds 65 (ASCII value of 'A')
+
+auto z;
+z = "hi";           // z holds address of string
 ```
 
 **Key Characteristics:**
@@ -174,8 +179,11 @@ ptr = ptr - 1;       // Word-addressed: subtracts 2 bytes
 
 ### Null/Zero Values
 ```b
-auto x = 0;          // Zero/null value
-auto ptr = 0;        // Null pointer
+auto x;
+x = 0;               // Zero/null value
+
+auto ptr;
+ptr = 0;             // Null pointer
 ```
 
 ### Boolean Values
@@ -187,8 +195,11 @@ if (!x) { /* true if x == 0 */ }
 
 ### End-of-File Marker
 ```b
-auto EOF = '*e';      // EOT character (ASCII 4)
-auto EOF = 4;         // Same as above
+auto EOF;
+EOF = '*e';           // EOT character (ASCII 4)
+
+auto EOF2;
+EOF2 = 4;             // Same as above
 ```
 
 ---
@@ -249,7 +260,8 @@ while ((c = getchar()) != '*e') {
 ### String Building
 ```b
 auto str[100];
-auto i = 0;
+auto i;
+i = 0;
 str[i++] = 'H';
 str[i++] = 'i';
 str[i++] = '*e';      // Terminate string
@@ -285,7 +297,8 @@ while (i < 10) {
 ```b
 main() {
     auto buf[100];
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
 
     // Read characters into buffer
@@ -315,9 +328,14 @@ main() {
 ### Packed Character Operations
 ```b
 main() {
-    auto packed = 'Hi';    // Pack "Hi" into one word
-    auto high = packed >> 8;     // Extract 'H'
-    auto low = packed & 255;     // Extract 'i'
+    auto packed;
+    packed = 'Hi';         // Pack "Hi" into one word
+
+    auto high;
+    high = packed >> 8;    // Extract 'H'
+
+    auto low;
+    low = packed & 255;    // Extract 'i'
 
     putchar(high);         // Output 'H'
     putchar(low);          // Output 'i'
@@ -338,6 +356,12 @@ main() {
 ## See Also
 
 - [B Programming Language Reference](B_LANGUAGE.md)
+- [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
+- [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
 - [Control Structures](WIKI_CONTROL_STRUCTURES.md)
 - [Functions](WIKI_FUNCTIONS.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
+- [Examples](WIKI_EXAMPLES.md)
