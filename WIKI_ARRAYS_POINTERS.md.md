@@ -14,7 +14,7 @@ B uses **word-addressed memory** (unlike byte-addressed systems):
 // In B, memory is addressed by words (16-bit units)
 // Arrays and pointers work with word indices, not byte offsets
 
-auto arr[10];    // 10 words of storage
+auto arr 10;    // 10 words of storage
 arr[5] = 42;     // Access word at index 5
 ```
 
@@ -46,11 +46,11 @@ Arrays are declared with size specifications:
 
 ```b
 // Fixed-size arrays
-auto numbers[100];       // 100 words
-auto buffer[256];        // 256 words
+auto numbers 100;       // 100 words
+auto buffer 256;        // 256 words
 
 // Array with initialization
-auto data[5] 1, 2, 3, 4, 5;
+auto data 5;
 ```
 
 ### Dynamic Arrays
@@ -69,7 +69,7 @@ B doesn't have true multi-dimensional arrays, but simulates them:
 
 ```b
 // Simulated 2D array (3x4)
-auto matrix[12];  // 3*4 = 12 elements
+auto matrix 12;  // 3*4 = 12 elements
 
 // Access element at [i][j]
 auto index = i * 4 + j;
@@ -158,7 +158,7 @@ auto value = *ptr;    // Get value at ptr
 Pointers support arithmetic operations:
 
 ```b
-auto arr[10];
+auto arr 10;
 auto ptr = &arr[0];   // Point to first element
 
 ptr = ptr + 1;        // Point to arr[1]
@@ -183,7 +183,7 @@ ptr = &arr[0] + offset;  // Point to arr[5]
 In B, arrays and pointers are closely related:
 
 ```b
-auto arr[5] 1, 2, 3, 4, 5;
+auto arr 5;
 
 // These are equivalent:
 arr[2] = 42;              // Array access
@@ -211,7 +211,7 @@ sum_array(arr, size) {
 }
 
 main() {
-    auto data[3] 10, 20, 30;
+    auto data 3;
     auto total = sum_array(data, 3);  // Passes pointer to data[0]
 }
 ```
@@ -284,8 +284,8 @@ Strings are word arrays terminated with `*e` (EOT):
 "hello world"
 
 // Manual string creation
-auto str[20];
-str[0] = 'H'; str[1] = 'i'; str[2] = '*e';
+auto str 20;
+str[0] = `H'; str[1] = `i'; str[2] = `*e';
 ```
 
 ### String Operations
@@ -327,7 +327,7 @@ ptr = ptr + 1;             // Points to 'e'
 ### Array Memory Layout
 
 ```b
-auto arr[5] 10, 20, 30, 40, 50;
+auto arr 5;
 
 /*
 Memory layout (word addresses):
@@ -351,7 +351,7 @@ auto ptr = &variable;
 ### Address Calculation
 
 ```b
-auto arr[10];
+auto arr 10;
 auto ptr = &arr[0];        // ptr = base_address
 auto element_ptr = ptr + 5; // Points to arr[5]
 
@@ -546,7 +546,7 @@ safe_array_access(arr, size, index) {
 **Array Initialization:**
 ```b
 // Prefer explicit initialization
-auto buffer[100] 0;  // Initialize to zeros
+auto buffer 100;  // Initialize to zeros
 
 // Or use a loop
 initialize_array(arr, size, value) {
@@ -601,7 +601,7 @@ get_buffer(requested_size) {
 
 ```b
 // Incorrect assumption
-auto arr[10];
+auto arr 10;
 auto ptr = &arr[0];
 ptr = ptr + 1;  // Moves 1 word, not 1 byte!
 
@@ -612,14 +612,14 @@ ptr = ptr + 1;  // Moves 1 word, not 1 byte!
 ### Array Size Confusion
 
 ```b
-auto arr[5];     // 5 words = 10 bytes
+auto arr 5;     // 5 words = 10 bytes
 auto size = 5;   // But size is in words, not bytes
 ```
 
 ### Pointer Arithmetic Errors
 
 ```b
-auto arr[10];
+auto arr 10;
 auto ptr = arr;
 
 // This moves 1 word (correct)
@@ -717,7 +717,7 @@ find_max(arr, size) {
 }
 
 main() {
-    auto data[5] 3, 1, 4, 1, 5;
+    auto data 5;
 
     printf("original: ");
     auto i = 0;
@@ -790,8 +790,8 @@ strcmp(s1, s2) {
 }
 
 main() {
-    auto str1[20];
-    auto str2[20];
+    auto str1 20;
+    auto str2 20;
 
     strcpy(str1, "hello");
     strcpy(str2, "world");
