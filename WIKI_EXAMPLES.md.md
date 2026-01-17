@@ -103,6 +103,125 @@ factorial of 5 is 120
 
 ---
 
+## Recursion: Printing Numbers Digit by Digit
+
+This simplified version of the library `putnum` shows recursive digit output (works for `n > 0`):
+```b
+putnumb(n) {
+    auto a;
+    if (a = n/10)        /* assignment, not equality test */
+        putnumb(a);      /* recursive */
+    putchar(n%10 + '0');
+}
+
+main() {
+    putnumb(1234);
+    putchar('*n');
+}
+```
+
+**How it works:** `a` receives the quotient `n/10`; if non-zero, recurse to print higher-order digits first. As recursion unwinds, each call prints its trailing digit, yielding the full number in order.
+
+### Running the Program
+```bash
+$ ./bcc putnumb.b -o putnumb
+$ ./putnumb
+1234
+```
+
+---
+
+## Argument Passing by Value vs Address (Swapping)
+
+B uses call-by-value; to mutate caller variables you must pass addresses. This swap example illustrates the pattern:
+```b
+main() {
+    auto a, b;
+
+    a = 3;
+    b = 7;
+
+    putnum(a); putchar(' ');
+    putnum(b); putchar('*n');
+
+    flip(&a, &b);  /* pass addresses explicitly */
+
+    putnum(a); putchar(' ');
+    putnum(b); putchar('*n');
+}
+
+flip(x, y) {
+    auto t;
+    t = *x;
+    *x = *y;
+    *y = t;
+}
+```
+
+Expected output:
+```
+3 7
+7 3
+```
+
+**Key point:** a naive `flip(a, b)` only swaps copies; you must pass `&a` and `&b` and dereference inside `flip`.
+
+---
+
+## Calling Fortran/GMAP via `callf`
+
+Use `callf` to invoke linked Fortran (or C shims) that expect addresses. This mirrors the classic B manual guidance:
+```b
+/* Fortran stub (or C shim) must be linked in, e.g.:
+      subroutine fswap(a,b)
+      integer a,b,t
+      t = a
+      a = b
+      b = t
+      return
+      end
+*/
+
+flip(x, y) {
+    callf("fswap", x, y);    /* pass addresses to Fortran */
+}
+
+main() {
+    auto a, b;
+    a = 3; b = 7;
+    flip(&a, &b);
+    printf("%d %d*n", a, b); /* prints: 7 3 */
+}
+```
+
+**Notes:** scalars must be passed by address; constants require a temporary (`t=0; callf("ftime", &t)`); floating-point returns should be passed back via an output argument rather than a function return.
+
+### Linking real Fortran: `B_CALLF_LIB` quickstart
+1. Save `shim.f90`:
+   ```fortran
+         subroutine sin2(x,y)
+         real(8) x
+         integer(8) y
+         y = nint(sin(x) * 10000.0d0)  ! scaled to fit B's 16-bit print range
+         return
+         end
+
+         subroutine itimez(t)
+         integer(8) t
+         integer values(8)
+         call date_and_time(values=values)
+         t = values(5)*100 + values(6)   ! HHMM fits signed 16-bit
+         return
+         end
+   ```
+2. Build a shared lib: `gfortran -shared -fPIC shim.f90 -o libtssshim.so`
+3. Run your B program with the library preloaded for `callf`:  
+   `B_CALLF_LIB=./libtssshim.so ./your_program`
+
+`callf` will then resolve `sin2`/`itimez` via `dlsym` (tries both `name` and `name_`).
+
+---
+
 ## Canonical Programs from the B Tutorial (Sections 11–28)
 
 > Adapted from Dennis Ritchie's B tutorial ([btut](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.html)). These are the reference examples used throughout the manual.
