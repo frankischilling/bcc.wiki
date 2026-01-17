@@ -61,8 +61,11 @@ The function body is a statement block that can contain:
 
 ```b
 factorial(n) {
-    auto result = 1;
-    auto i = 1;
+    auto result;
+    result = 1;
+
+    auto i;
+    i = 1;
 
     while (i <= n) {
         result =* i;
@@ -611,7 +614,7 @@ main() {
 calculate(op, a, b) {
     if (op == '+') return a + b;
     if (op == '-') return a - b;
-    if (op == '*') return a * b;
+    if (op == '**') return a * b;
     if (op == '/') {
         if (b == 0) return 0;  // error
         return a / b;
@@ -661,6 +664,12 @@ main() {
 ## See Also
 
 - [B Programming Language Reference](B_LANGUAGE.md)
+- [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
+- [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Control Structures](WIKI_CONTROL_STRUCTURES.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
+- [Examples](WIKI_EXAMPLES.md)
