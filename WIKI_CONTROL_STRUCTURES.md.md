@@ -127,11 +127,12 @@ for (;;) {
 
     __bsw0_case1: /* case 1 code */ goto __bsw0_end;
     __bsw0_case2: /* case 2 code */ goto __bsw0_end;
+    __bsw0_default: /* default case code */ goto __bsw0_end;
 
     __bsw0_dispatch:
         if (__sw == 1) goto __bsw0_case1;
         if (__sw == 2) goto __bsw0_case2;
-        goto __bsw0_end;
+        goto __bsw0_default;
 
     __bsw0_end:
         break;
@@ -149,15 +150,15 @@ for (;;) {
 // Character classification
 auto c = getchar();
 switch (c) {
-case 'a':
-case 'e':
-case 'i':
-case 'o':
-case 'u':
+case `a':
+case `e':
+case `i':
+case `o':
+case `u':
     vowel = 1;
-case ' ':
-case '\t':
-case '\n':
+case ` ':
+case `*t':
+case `*n':
     whitespace = 1;
     // falls through to default
 default:
@@ -369,12 +370,12 @@ error:
 ```b
 // All of these are false (zero):
 if (0) { /* not executed */ }
-if ('\0') { /* not executed */ }
+if (`*0') { /* not executed */ }
 
 // All of these are true (non-zero):
 if (1) { /* executed */ }
 if (-1) { /* executed */ }
-if ('A') { /* executed */ }
+if (`A') { /* executed */ }
 ```
 
 **Loop Termination:**
@@ -421,22 +422,22 @@ main() {
 **Simple Calculator:**
 ```b
 main() {
-    auto op = '+';
+    auto op = `+';
     auto a = 10;
     auto b = 5;
     auto result;
 
     switch (op) {
-    case '+':
+    case `+':
         result = a + b;
         goto compute_done;
-    case '-':
+    case `-':
         result = a - b;
         goto compute_done;
-    case '**':
+    case `*':
         result = a * b;
         goto compute_done;
-    case '/':
+    case `/':
         if (b == 0) {
             printf("division by zero*n");
             return 1;
@@ -457,11 +458,11 @@ main() {
     auto count = 0;
 
     while ((c = getchar()) != '*e') {
-        if (c == ' ') {
+        if (c == ` ') {
             count =+ 1;
         } else {
             if (count > 0) {
-                putchar(' ');
+                putchar(` ');
                 count = 0;
             }
             putchar(c);
