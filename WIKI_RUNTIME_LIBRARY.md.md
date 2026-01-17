@@ -684,7 +684,7 @@ B runtime functions follow these conventions:
 
 ### Original Implementation
 
-The original `libb.a` was written in PDP-11 assembly language and provided the runtime support for B programs on Unix v1 (1972).
+The original `libb.a` was written in PDP-11 assembly language and provided the runtime support for B programs during early Unix development (1969-1972).
 
 ### Evolution
 
@@ -699,7 +699,12 @@ Modern B implementations may include additional functions not present in the ori
 ## See Also
 
 - [B Programming Language Reference](B_LANGUAGE.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
+- [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
+- [File I/O](WIKI_FILE_IO.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Control Structures](WIKI_CONTROL_STRUCTURES.md)
 - [Functions](WIKI_FUNCTIONS.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
+- [Examples](WIKI_EXAMPLES.md)
