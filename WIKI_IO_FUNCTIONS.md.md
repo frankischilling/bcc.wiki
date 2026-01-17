@@ -11,6 +11,8 @@ B provides comprehensive input/output capabilities through its runtime library, 
 ```b
 // Output single character to stdout
 putchar(character) → character
+putstr(string_ptr) → string_ptr
+flush() → 0
 ```
 
 **Examples:**
@@ -19,6 +21,8 @@ putchar(`A');              // Output 'A'
 putchar(65);               // Output 'A' (ASCII value)
 putchar(`H'); putchar(`i'); putchar('*n');  // Output "Hi" + newline
 putchar('hi!');            // Outputs "hi!" (multi-byte character constant)
+putstr("hello");           // Outputs "hello"
+putstr("prompt?"); flush(); getstr(buf);    // Prompt and read same line
 ```
 
 **Implementation Notes:**
@@ -55,6 +59,7 @@ putchr(character) → character
 
 // Raw character input (bypasses buffering)
 getchr() → character or EOF
+getstr(buffer_ptr) → buffer_ptr
 ```
 
 **Differences from Standard I/O:**
@@ -127,6 +132,9 @@ printf("%s*n", string_ptr);
 ```b
 // Open existing file
 open(filename, mode) → file_descriptor or -1
+openr(fd, filename) → fd/-1   // open read-only (dup to fd if provided)
+openw(fd, filename) → fd/-1   // open write/truncate (dup to fd if provided)
+flush() → 0                   // flush current output unit
 
 // Create new file
 creat(filename, mode) → file_descriptor or -1
@@ -144,6 +152,12 @@ fstat(fd, buffer) → 0 or -1
 - `creat()`: Unix permission bits (typically 017 for executable)
 - File descriptors are small integers (0, 1, 2, ...)
 
+**Unit Switching (openr/openw):**
+- `openr(u, "path")` sets the current input unit to `u` (or resets to terminal when `u<0` or name is empty)
+- `openw(u, "path")` sets the current output unit to `u` (or resets to terminal when `u<0` or name is empty)
+- Subsequent `getchar`/`putchar`/`getstr`/`putstr` use the redirected units
+- Files already assigned to the unit are closed first
+
 **Examples:**
 ```b
 // Open file for reading
@@ -159,6 +173,13 @@ auto out_fd = creat("output.txt", 017);
 // Close files
 close(fd);
 close(out_fd);
+
+// Redirect standard I/O
+openr(5, "input.txt");
+openw(6, "output.txt");
+while ((c = getchar()) != '*e')
+    putchar(c);
+flush();  // ensure output is written
 ```
 
 ### File Reading and Writing
