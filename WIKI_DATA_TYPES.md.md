@@ -12,7 +12,7 @@ auto x;
 x = 42;             // x holds the value 42
 
 auto y;
-y = 'A';            // y holds 65 (ASCII value of 'A')
+y = `A';            // y holds 65 (ASCII value of 'A')
 
 auto z;
 z = "hi";           // z holds address of string
@@ -63,15 +63,15 @@ B packs character constants into words, supporting 1-2 characters per constant.
 
 ### Single Character
 ```b
-'A'      // ASCII 65
-'0'      // ASCII 48
-' '      // ASCII 32 (space)
+`A'      // ASCII 65
+`0'      // ASCII 48
+` '      // ASCII 32 (space)
 ```
 
 ### Packed Characters (B Extension)
 ```b
-'AB'     // Two characters packed: 'A' in high byte, 'B' in low byte
-'Hi'     // Packed string "Hi"
+`AB'     // Two characters packed: 'A' in high byte, 'B' in low byte
+`Hi'     // Packed string "Hi"
 ```
 
 **Packing Algorithm:**
@@ -143,8 +143,8 @@ word string_array[] = {
 B supports comma-separated initializers for arrays:
 
 ```b
-// Vector declaration with initialization
-auto arr[5] 1, 2, 3, 4, 5;
+// Vector declaration
+auto arr 5;
 
 // Blob (contiguous memory) with initialization
 data { 10, 20, 30, 40 };
@@ -250,8 +250,8 @@ word arr_ptr = &arr[0];  // Pointer to first element
 ```b
 auto c;
 while ((c = getchar()) != '*e') {
-    if (c >= 'a' && c <= 'z') {
-        c = c + ('A' - 'a');  // Convert to uppercase
+    if (c >= `a' && c <= `z') {
+        c = c + (`A' - `a');  // Convert to uppercase
     }
     putchar(c);
 }
@@ -311,8 +311,8 @@ main() {
     i = 0;
     while (buf[i] != '*e') {
         c = buf[i];
-        if (c >= 'a' && c <= 'z') {
-            buf[i] = c + ('A' - 'a');
+        if (c >= `a' && c <= `z') {
+            buf[i] = c + (`A' - `a');
         }
         i = i + 1;
     }
@@ -329,7 +329,7 @@ main() {
 ```b
 main() {
     auto packed;
-    packed = 'Hi';         // Pack "Hi" into one word
+    packed = `Hi';         // Pack "Hi" into one word
 
     auto high;
     high = packed >> 8;    // Extract 'H'
