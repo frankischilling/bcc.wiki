@@ -57,7 +57,7 @@ while (condition) {
 
 ### Loop Control
 
-Unlike modern languages, B does not have `break` or `continue` statements. Loop termination relies on condition evaluation.
+`break` and `continue` are available to control loops directly.
 
 **Typical Patterns:**
 ```b
@@ -72,9 +72,8 @@ while (i < 10) {
 auto done = 0;
 while (!done) {
     // do something
-    if (some_condition) {
-        done = 1;  // exit loop
-    }
+    if (some_condition) break;
+    if (skip_condition) continue;
 }
 ```
 
@@ -97,8 +96,7 @@ case constant2:
 ```
 
 **Important Characteristics:**
-- **Fall-through behavior**: Execution continues to next case unless explicitly handled
-- **No break statements**: B doesn't have `break` - use goto or other control flow
+- **Fall-through behavior**: Execution continues to next case unless you use `break`
 - **Integer constants only**: Case labels must be constant integer expressions
 - **Default case**: Optional `default:` case executes when no other case matches
 
@@ -141,8 +139,8 @@ for (;;) {
 
 **Switch Semantics:**
 - Cases are checked in source code order
-- Fall-through occurs naturally (no implicit breaks)
-- To exit switch, modify the control variable or use goto
+- Fall-through occurs naturally unless you `break`
+- To exit switch, use `break` or modify the control variable
 
 ### Practical Switch Usage
 
@@ -160,7 +158,7 @@ case ` ':
 case `*t':
 case `*n':
     whitespace = 1;
-    // falls through to default
+    break;
 default:
     other = 1;
 }
@@ -168,26 +166,16 @@ default:
 
 **Exit Strategies:**
 ```b
-// Method 1: Modify switch variable
 switch (choice) {
 case 1:
     handle_one();
-    choice = 0;  // exit switch
+    break;
 case 2:
     handle_two();
-    choice = 0;  // exit switch
+    break;
+default:
+    error();
 }
-
-// Method 2: Use goto to exit
-switch (choice) {
-case 1:
-    handle_one();
-    goto switch_end;
-case 2:
-    handle_two();
-    goto switch_end;
-}
-switch_end:
 ```
 
 ---
