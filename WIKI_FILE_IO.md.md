@@ -163,7 +163,7 @@ read(fd, buffer, count) → bytes_read or -1
 
 **Examples:**
 ```b
-auto buffer[256];
+auto buffer 256;
 auto fd = open("large_file.txt", 0);
 
 auto bytes_read;
@@ -249,7 +249,7 @@ write(fd, buffer, count) → bytes_written or -1
 
 **Examples:**
 ```b
-auto data[4] 'H', 'e', 'l', 'o';  // 4 words = 8 bytes
+auto data 4;  // 4 words = 8 bytes
 auto fd = creat("hello.txt", 017);
 
 if (write(fd, data, 8) != 8) {
@@ -389,7 +389,7 @@ B fills a word array with file information. The exact format depends on the syst
 
 **Examples:**
 ```b
-auto stat_buf[20];  // Sufficient size for stat info
+auto stat_buf 20;  // Sufficient size for stat info
 
 if (stat("myfile.txt", stat_buf) == 0) {
     printf("file exists*n");
@@ -596,7 +596,7 @@ read_person(fd, person) {
 
 // Usage
 auto db_fd = creat("database.db", 017);
-auto person[3];
+auto person 3;
 person[0] = 1; person[1] = 25; person[2] = 50000;
 write_person(db_fd, person);
 close(db_fd);
@@ -628,7 +628,7 @@ copy_file(src_name, dst_name) {
         return 1;
     }
 
-    auto buffer[256];
+    auto buffer 256;
     auto n;
 
     while ((n = read(src_fd, buffer, 512)) > 0) {
@@ -672,7 +672,7 @@ log_message(level, message) {
     if (log_fd < 0) return;
 
     // Write timestamp (simplified)
-    auto time_val[2];
+    auto time_val 2;
     time(time_val);
     auto time_str = ctime(time_val);
 
@@ -875,7 +875,7 @@ parse_config(filename) {
     auto fd = open(filename, 0);
     if (fd < 0) return;
 
-    auto line[256];
+    auto line 256;
     auto line_pos = 0;
     auto c;
 
@@ -919,8 +919,8 @@ process_config_line(line) {
     if (equals_pos <= 0) return;  // Invalid line
 
     // Extract key and value
-    auto key[50];
-    auto value[100];
+auto key 50;
+auto value 100;
 
     substring(key, line, 0, equals_pos);
     substring(value, line, equals_pos + 1,
