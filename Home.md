@@ -44,7 +44,7 @@ The complete `libb.a` standard library:
 - [System Calls](WIKI_SYSTEM_CALLS.md)
 
 
-### [Examples](B_LANGUAGE.md#examples)
+### [Examples](WIKI_EXAMPLES.md)
 - Hello World
 - Factorial Function
 - Character Processing
