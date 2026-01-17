@@ -23,9 +23,11 @@ The B runtime library serves as the interface between B programs and the Unix op
 ```b
 // Output character to stdout
 putchar(c) → c
+putstr(string_ptr) → string_ptr
 
 // Input character from stdin
 getchar() → character or EOF
+getstr(buffer_ptr) → buffer_ptr
 ```
 
 **Examples:**
@@ -33,6 +35,8 @@ getchar() → character or EOF
 putchar(`A');           // Output 'A'
 putchar(42 + `0');      // Output '4' (42 in ASCII)
 auto ch = getchar();    // Read next character
+putstr("hello");        // Output "hello"
+auto buf 20; getstr(buf); putstr(buf); // Echo a line into the buffer
 ```
 
 **Error Handling:**
@@ -514,6 +518,7 @@ if (chdir("/tmp") < 0) {
 - Parameters converted from B words to appropriate C types
 - Return values converted back to B words
 - Error handling mapped to B conventions
+- I/O redirection helpers `openr`/`openw`/`flush` switch the default input/output units used by `getchar`/`putchar`/`getstr`/`putstr`
 
 **System Dependencies:**
 - Unix-specific system calls
@@ -548,6 +553,7 @@ if (chdir("/tmp") < 0) {
 | `getc` | `(fd) → c/-1` | Read buffered character |
 | `getchar` | `() → c/*e` | Read stdin character |
 | `getchr` | `() → c/4` | Read raw character |
+| `getstr` | `(buf) → buf` | Read line into B string buffer |
 | `getuid` | `() → uid` | Get user ID |
 | `getw` | `(fd) → w/-1` | Read buffered word |
 | `gtty` | `(fd, buf) → 0/-1` | Get terminal modes |
@@ -556,6 +562,8 @@ if (chdir("/tmp") < 0) {
 | `link` | `(old, new) → 0/-1` | Create hard link |
 | `makdir` | `(path, mode) → 0/-1` | Create directory |
 | `open` | `(name, mode) → fd` | Open file |
+| `openr` | `(fd, name) → fd` | Open read-only (dup to fd if provided) |
+| `openw` | `(fd, name) → fd` | Open write/truncate (dup to fd if provided) |
 | `print` | `(n) → n` | Print number with newline |
 | `printf` | `(fmt, ...) → 0` | Formatted output |
 | `printn` | `(n, base) → n` | Print number in base |
@@ -563,6 +571,7 @@ if (chdir("/tmp") < 0) {
 | `putc` | `(fd, c) → c/-1` | Write buffered character |
 | `putchar` | `(c) → c` | Write stdout character |
 | `putchr` | `(c) → c` | Write raw character |
+| `putstr` | `(s) → s` | Write B string |
 | `putw` | `(fd, w) → w/-1` | Write buffered word |
 | `read` | `(fd, buf, n) → count` | Read from file |
 | `seek` | `(fd, off, wh) → pos` | Seek in file |
@@ -602,6 +611,21 @@ main() {
     close(outfile);
 
     printf("file copied*n");
+}
+```
+
+### Redirecting Standard I/O
+
+```b
+main() {
+    openr(5, "input.txt");   // getchar/getstr now read from input.txt
+    openw(6, "output.txt");  // putchar/putstr now write to output.txt
+
+    auto c;
+    while ((c = getchar()) != '*e')
+        putchar(c);
+
+    flush();  // ensure output is written
 }
 ```
 
