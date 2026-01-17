@@ -431,6 +431,9 @@ intr(mode) → 0
 ### Number Formatting
 
 ```b
+// Print decimal number without newline
+putnum(number) → number
+
 // Print number in specified base
 printn(number, base) → number
 
@@ -443,8 +446,15 @@ print(number) → number
 - `10`: Decimal
 - `16`: Hexadecimal (if supported)
 
+**Behavior:**
+- `putnum` prints decimal digits only (no trailing newline)
+- Negative inputs print a leading `-`
+- Zero still prints `0`
+
 **Examples:**
 ```b
+putnum(-42); putchar('*n');   // Print "-42" then newline via putchar
+putnum(0);                    // Print "0"
 printn(42, 10);      // Print "42"
 printn(42, 8);       // Print "52" (42 in octal)
 printn(42, 16);      // Print "2A" (42 in hex)
@@ -549,6 +559,7 @@ if (chdir("/tmp") < 0) {
 | `print` | `(n) → n` | Print number with newline |
 | `printf` | `(fmt, ...) → 0` | Formatted output |
 | `printn` | `(n, base) → n` | Print number in base |
+| `putnum` | `(n) → n` | Print decimal number (no newline) |
 | `putc` | `(fd, c) → c/-1` | Write buffered character |
 | `putchar` | `(c) → c` | Write stdout character |
 | `putchr` | `(c) → c` | Write raw character |
