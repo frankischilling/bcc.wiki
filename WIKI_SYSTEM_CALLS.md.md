@@ -75,6 +75,23 @@ auto argv 3;
 execv("/usr/bin/program", argv);
 ```
 
+### TSS-Compatible `system` Call
+
+Execute a host command line (mirrors the TSS "SYSTEM?" facility):
+```b
+// Run a TSS-style command line and get its status
+auto rc;
+rc = system("./rj (w) ident;file");
+printf("runjob exit code: %d*n", rc);
+```
+
+**Behavior:**
+- Converts the B string to a host C string and executes it *without* a shell (simple whitespace split); special chars like `()` and `;` are passed through as ordinary argument text
+- Returns the child status from `waitpid` (use `0xFF & (rc >> 8)` for the usual exit code, or just print `rc` for visibility)
+- A status of `017700` (`0x7F00`) typically means the command could not be executed (missing or not executable)
+- Output goes to the current output unit; add `*n` yourself when building the line so RUNJOB sees end-of-line
+- Use `printf` to build dynamic command lines (e.g., options/filenames) before calling `system`
+
 ### Process Waiting
 
 ```b
