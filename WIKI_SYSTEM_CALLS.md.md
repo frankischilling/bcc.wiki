@@ -71,7 +71,7 @@ execv(path, argv) → -1 (only if error)
 execl("/bin/ls", "ls", "-l", 0);
 
 // Execute program with argument vector
-auto argv[3] "program", "arg1", "arg2";
+auto argv 3;
 execv("/usr/bin/program", argv);
 ```
 
@@ -225,7 +225,7 @@ current_time = time(0);
 printf("current time: %d seconds since epoch*n", current_time);
 
 // Get time into buffer
-auto time_buf[2];
+auto time_buf 2;
 time(time_buf);
 printf("time in buffer: %d %d*n", time_buf[0], time_buf[1]);
 ```
@@ -298,7 +298,7 @@ stty(fd, buffer) → 0 or -1
 
 **Examples:**
 ```b
-auto tty_buf[3];  // Terminal parameter buffer
+auto tty_buf 3;  // Terminal parameter buffer
 
 // Get current terminal settings
 if (gtty(0, tty_buf) == 0) {
@@ -380,7 +380,7 @@ fstat(fd, buffer) → 0 or -1
 
 **Examples:**
 ```b
-auto stat_buf[20];
+auto stat_buf 20;
 
 if (stat("myfile.txt", stat_buf) == 0) {
     printf("file exists*n");
@@ -435,7 +435,7 @@ if (result == 0) {
 // Create timestamped backup
 backup_file(filename) {
     auto timestamp;
-    auto backup_name[100];
+    auto backup_name 100;
 
     // Get current time
     timestamp = time(0);
@@ -462,7 +462,7 @@ backup_file("important.dat");
 ```b
 // Simple pipeline: ls | wc -l
 create_pipeline() {
-    auto pipe_fd[2];
+    auto pipe_fd 2;
     auto pid1, pid2;
 
     // Create pipe
@@ -514,8 +514,8 @@ create_pipeline() {
 // Recursively process directory tree
 process_directory(path, level) {
     auto fd;
-    auto entry[100];
-    auto full_path[200];
+auto entry 100;
+auto full_path 200;
 
     // Indent based on level
     auto i = 0;
@@ -540,10 +540,10 @@ process_directory(path, level) {
 
     // Read directory entries (simplified)
     while (get_dir_entry(fd, entry) == 0) {
-        if (entry[0] == '.') continue;  // Skip . and ..
+        if (entry[0] == `.') continue;  // Skip . and ..
 
         // Check if it's a directory
-        auto stat_buf[20];
+        auto stat_buf 20;
         if (stat(entry, stat_buf) == 0) {
             // If directory bit is set
             if (stat_buf[2] & 040000) {
@@ -757,7 +757,7 @@ if (kill(pid, 15) < 0) {
 **Efficient Patterns:**
 ```b
 // Efficient: buffer I/O operations
-auto buffer[4096];
+auto buffer 4096;
 read_large_file(buffer, 4096);
 
 // Less efficient: many small operations
