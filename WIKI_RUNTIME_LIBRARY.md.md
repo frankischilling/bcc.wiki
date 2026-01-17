@@ -505,7 +505,7 @@ if (chdir("/tmp") < 0) {
 2. **File I/O**: `open`, `close`, `read`, `write`, `creat`, `seek`
 3. **Buffered I/O**: `fopen`, `fclose`, `getc`, `putc`, `getw`, `putw`
 4. **String Operations**: `char`, `lchar`
-5. **Process Control**: `fork`, `wait`, `execl`, `execv`, `exit`
+5. **Process Control**: `fork`, `wait`, `execl`, `execv`, `system`, `exit`
 6. **Memory Management**: `alloc`
 7. **File System**: `chdir`, `chmod`, `chown`, `link`, `unlink`, `stat`
 8. **System Info**: `getuid`, `setuid`, `time`, `ctime`
@@ -579,6 +579,7 @@ if (chdir("/tmp") < 0) {
 | `stat` | `(path, buf) → 0/-1` | Get file status |
 | `stime` | `(buf) → 0` | Set system time |
 | `stty` | `(fd, buf) → 0/-1` | Set terminal modes |
+| `system` | `(cmd) → status` | Execute command line without a shell; returns raw wait status (`(rc>>8)&0377` for exit code) |
 | `time` | `(buf) → 0` | Get current time |
 | `unlink` | `(path) → 0/-1` | Delete file |
 | `wait` | `() → pid` | Wait for child process |
