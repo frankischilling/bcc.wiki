@@ -92,6 +92,71 @@ printf("runjob exit code: %d*n", rc);
 - Output goes to the current output unit; add `*n` yourself when building the line so RUNJOB sees end-of-line
 - Use `printf` to build dynamic command lines (e.g., options/filenames) before calling `system`
 
+### Calling Fortran / GMAP Subroutines: `callf`
+
+Use `callf` to reach Fortran or GMAP routines for features B lacks (e.g., floating point). Signature:
+```b
+callf(name, a1, a2, ..., a10)  /* name is a B string */
+```
+
+**Rules and constraints (from the original B manual):**
+- Call-by-value pitfall: scalars must be passed by address (`&x`), since Fortran expects pointers. Vectors/strings are already addresses.
+- No constants allowed directly: `&0` is invalid; use a temporary (`t=0; callf("ftime", &t)`).
+- Fortran floating-point return values cannot be delivered in-register; pass an output slot by address instead.
+- `callf` is not free: there is overhead converting calling sequences; tiny GMAP shims can help performance.
+
+**Symbol resolution and names:**
+- The runtime looks up `name` in the current process with `dlsym`, then tries `name_` to match common Fortran symbol mangling.
+- Returns the raw function return value as a B word, or `-1` if the symbol cannot be resolved.
+- Set `B_CALLF_LIB` to a `:`-separated list of shared libraries to auto-`dlopen` (RTLD_GLOBAL) before lookup, e.g. `B_CALLF_LIB=./libfswap.so`.
+
+**Supplying real Fortran routines (example with gfortran):**
+1. Create `shim.f90`:
+   ```fortran
+         subroutine sin2(x,y)
+         real(8) x
+         integer(8) y
+         y = nint(sin(x) * 10000.0d0)   ! scale to keep within B's 16-bit print range
+         return
+         end
+
+         subroutine itimez(t)
+         integer(8) t
+         integer values(8)
+         call date_and_time(values=values)
+         t = values(5)*100 + values(6)  ! HHMM fits in signed 16-bit B print
+         return
+         end
+   ```
+2. Build a shared lib: `gfortran -shared -fPIC shim.f90 -o libtssshim.so`.
+3. Run your B program with `B_CALLF_LIB=./libtssshim.so ./a.out` (or export it) so `callf` can find `sin2`/`itimez` via `dlsym`.
+
+**Example: swap via Fortran-style interface (works for C/Fortran routines that swap two integers)**  
+Fortran stub (or equivalent C shim with the same argument convention):
+```fortran
+      subroutine fswap(a,b)
+      integer a,b,t
+      t = a
+      a = b
+      b = t
+      return
+      end
+```
+
+B caller:
+```b
+main() {
+    auto a, b;
+    a = 3; b = 7;
+    flip(&a, &b);
+    printf("%d %d*n", a, b);
+}
+
+flip(x, y) {
+    callf("fswap", x, y);   /* pass addresses */
+}
+```
+
 ### Process Waiting
 
 ```b
