@@ -36,7 +36,7 @@ Complete guide to B syntax, operators, and features
 - [Functions](WIKI_FUNCTIONS.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
 
-### [Runtime Library](B_LANGUAGE.md#runtime-library-libba)
+### [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
 The complete `libb.a` standard library
 - [I/O Functions](B_LANGUAGE.md#inputoutput-functions)
 - [String Operations](B_LANGUAGE.md#string-functions)
