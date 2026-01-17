@@ -37,6 +37,7 @@ Complete guide to B syntax, operators, and features
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
 
 ### [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
+- [I/O Functions](WIKI_IO_FUNCTIONS.md)
 The complete `libb.a` standard library
 - [I/O Functions](B_LANGUAGE.md#inputoutput-functions)
 - [String Operations](B_LANGUAGE.md#string-functions)
