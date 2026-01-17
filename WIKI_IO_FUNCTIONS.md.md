@@ -67,6 +67,9 @@ getchr() → character or EOF
 ### Print Functions
 
 ```b
+// Print decimal number without newline
+putnum(number) → number
+
 // Print number with automatic newline
 print(number) → number
 
@@ -83,8 +86,15 @@ printn(number, base) → number
 - `%c` - Single character
 - `%s` - String (terminated by `*e`)
 
+**Number Output Notes:**
+- `putnum` prints decimal digits only and does not add a newline
+- `print` appends a newline after the decimal number
+- `printn` emits digits in the requested base without a newline
+
 **Examples:**
 ```b
+putnum(-42);                  // Output: "-42"
+putnum(0); putchar('*n');     // Output: "0\n" (newline added manually)
 print(42);                    // Output: "42\n"
 printf("hello*n");            // Output: "hello\n"
 printf("value: %d*n", 123);   // Output: "value: 123\n"
@@ -741,6 +751,7 @@ main() {
 ### Formatted Output
 | Function | Signature | Description |
 |----------|-----------|-------------|
+| `putnum` | `(n) → n` | Print decimal number (no newline) |
 | `print` | `(n) → n` | Print number with newline |
 | `printf` | `(fmt, ...) → 0` | Formatted output |
 | `printn` | `(n, base) → n` | Print number in base |
