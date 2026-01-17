@@ -188,7 +188,7 @@ while (i < 10) {
 
 // String processing
 auto str[100];
-str[0] = 'h'; str[1] = 'i'; str[2] = '*e';
+str[0] = `h'; str[1] = `i'; str[2] = `*e';
 
 // Function call
 result = my_function(arg1, arg2);
