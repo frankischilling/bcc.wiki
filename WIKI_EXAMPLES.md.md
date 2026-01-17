@@ -618,7 +618,8 @@ is_prime(n) {
     if (n <= 3) return 1;
     if (n % 2 == 0 || n % 3 == 0) return 0;
 
-    auto i = 5;
+    auto i;
+    i = 5;
     while (i * i <= n) {
         if (n % i == 0 || n % (i + 2) == 0) {
             return 0;
@@ -737,7 +738,8 @@ main() {
 }
 
 safe_write_file(filename, data, size) {
-    auto fd = creat(filename, 0644);
+    auto fd;
+    fd = creat(filename, 0644);
     if (fd < 0) return 0;
 
     if (write(fd, data, size) != size) {
