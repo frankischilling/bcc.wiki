@@ -15,9 +15,9 @@ putchar(character) → character
 
 **Examples:**
 ```b
-putchar('A');              // Output 'A'
+putchar(`A');              // Output 'A'
 putchar(65);               // Output 'A' (ASCII value)
-putchar('H'); putchar('i'); putchar('*n');  // Output "Hi" + newline
+putchar(`H'); putchar(`i'); putchar('*n');  // Output "Hi" + newline
 ```
 
 **Implementation Notes:**
@@ -88,7 +88,7 @@ printn(number, base) → number
 print(42);                    // Output: "42\n"
 printf("hello*n");            // Output: "hello\n"
 printf("value: %d*n", 123);   // Output: "value: 123\n"
-printf("char: %c*n", 'A');    // Output: "char: A\n"
+printf("char: %c*n", `A');    // Output: "char: A\n"
 printf("octal: %o*n", 42);    // Output: "octal: 52\n"
 printn(42, 8);               // Output: "52" (octal)
 printn(42, 16);              // Output: "2A" (hexadecimal)
@@ -169,7 +169,7 @@ seek(fd, offset, whence) → new_position or -1
 
 **Examples:**
 ```b
-auto buffer[256];
+auto buffer 256;
 auto fd = open("file.txt", 0);
 
 // Read up to 256 bytes
@@ -179,7 +179,7 @@ if (n < 0) {
 }
 
 // Write data
-auto data[4] 1, 2, 3, 4;
+auto data 4;
 write(fd, data, 8);  // Write 8 bytes (4 words)
 
 // Seek to beginning
@@ -261,7 +261,7 @@ copy_file(in_name, out_name) {
         return 1;
     }
 
-    auto buffer[256];
+    auto buffer 256;
     auto n;
 
     while ((n = read(in_fd, buffer, 256)) > 0) {
@@ -295,7 +295,7 @@ count_stats(filename) {
             lines =+ 1;
         }
 
-        if (c == ' ' || c == '*t' || c == '*n') {
+        if (c == ` ' || c == `*t' || c == `*n') {
             if (in_word) {
                 words =+ 1;
                 in_word = 0;
@@ -321,14 +321,14 @@ calculator() {
 
     auto a = read_number();
     auto op = getchar();  // Skip whitespace
-    while (op == ' ' || op == '*t') op = getchar();
+    while (op == ` ' || op == `*t') op = getchar();
     auto b = read_number();
 
     auto result;
-    if (op == '+') result = a + b;
-    else if (op == '-') result = a - b;
-    else if (op == '**') result = a * b;
-    else if (op == '/') {
+    if (op == `+') result = a + b;
+    else if (op == `-') result = a - b;
+    else if (op == `*') result = a * b;
+    else if (op == `/') {
         if (b == 0) {
             printf("division by zero*n");
             return;
@@ -347,11 +347,11 @@ read_number() {
     auto c;
 
     // Skip whitespace
-    while ((c = getchar()) == ' ' || c == '*t');
+    while ((c = getchar()) == ` ' || c == `*t');
 
     // Read digits
-    while (c >= '0' && c <= '9') {
-        num = num * 10 + (c - '0');
+    while (c >= `0' && c <= `9') {
+        num = num * 10 + (c - `0');
         c = getchar();
     }
 
@@ -435,7 +435,7 @@ read_record(fd, data, size) {
 }
 
 // Example: simple database record
-auto record[4] 123, 456, 789, 0;  // ID, value1, value2, flags
+auto record 4;  // ID, value1, value2, flags
 write_record(fd, record, 4);
 ```
 
@@ -471,7 +471,7 @@ set_terminal_mode(buffer) {
 
 // Raw mode example
 enable_raw_mode() {
-    auto mode[3];
+    auto mode 3;
     if (gtty(0, mode) == 0) {
         // Modify mode for raw input
         mode[2] = mode[2] & ~010;  // Clear ECHO bit
@@ -598,11 +598,11 @@ if (write(fd, buffer, 100) != 100) {
 
 ```b
 // Bad: potential overflow
-auto buffer[10];
+auto buffer 10;
 read(fd, buffer, 100);  // Reads 100 bytes into 20-byte buffer
 
 // Good: size checking
-auto buffer[10];
+auto buffer 10;
 auto n = read(fd, buffer, 20);  // Respect buffer size
 ```
 
@@ -626,7 +626,7 @@ word_count(filename) {
     auto c;
 
     while ((c = getc(fd)) >= 0) {
-        if (c == ' ' || c == '*t' || c == '*n') {
+        if (c == ` ' || c == `*t' || c == `*n') {
             if (in_word) {
                 words =+ 1;
                 in_word = 0;
@@ -715,7 +715,7 @@ main() {
 
     // Read back records
     auto read_fd = open("database.db", 0);
-    auto buffer[4];
+    auto buffer 4;
 
     while (load_record(read_fd, buffer)) {
         printf("ID: %d, Age: %d, Salary: %d*n",
