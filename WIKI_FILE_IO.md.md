@@ -1027,3 +1027,4 @@ is_space(c) {
 - [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
 - [I/O Functions](WIKI_IO_FUNCTIONS.md)
 - [String Operations](WIKI_STRING_OPERATIONS.md)
+- [Examples](WIKI_EXAMPLES.md)
