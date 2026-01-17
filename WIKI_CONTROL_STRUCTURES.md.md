@@ -533,4 +533,4 @@ done:
 - [B Programming Language Reference](B_LANGUAGE.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Functions](WIKI_FUNCTIONS.md)
-- [Arrays & Pointers](B_LANGUAGE.md#arrays-and-pointers)
+- [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
