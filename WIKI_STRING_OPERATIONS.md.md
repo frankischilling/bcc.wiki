@@ -1,6 +1,6 @@
 # String Operations
 
-B's string handling is fundamentally different from modern languages. Strings are word arrays terminated with `*e` (EOT, ASCII 4) instead of null bytes, and characters can be packed 1-2 per word. This page covers all aspects of string manipulation in the B programming language.
+B's string handling is fundamentally different from modern languages. Strings are word arrays terminated with `*e` (EOT, ASCII 4) instead of null bytes. Character constants can pack up to 4 ASCII bytes into a single word (right-justified); strings themselves are typically packed 1-2 characters per 16-bit word. This page covers all aspects of string manipulation in the B programming language.
 
 ---
 
@@ -20,7 +20,7 @@ word string_array[] = {
 
 **Key Characteristics:**
 - **No null termination**: Uses `*e` (EOT, ASCII 4)
-- **Character packing**: 1-2 characters per 16-bit word
+- **Character packing**: 1-2 characters per 16-bit word (string storage)
 - **Word addressing**: Strings are word arrays, not byte arrays
 - **Manual management**: No automatic bounds checking
 
@@ -64,7 +64,7 @@ second = char(str, 1);        // Gets 'i'
 
 ### Character Packing
 
-B packs 1-2 characters into each 16-bit word:
+B packs 1-2 characters into each 16-bit word for strings (character constants may include up to 4 ASCII bytes):
 
 ```b
 // Single character in a word
@@ -873,7 +873,7 @@ strncpy(dest, src, max_len) {
 | Feature | B Strings | C Strings |
 |---------|-----------|-----------|
 | Termination | `*e` (EOT) | `\0` (NUL) |
-| Character Packing | 1-2 per word | 1 per byte |
+| Character Packing (strings) | 1-2 per word | 1 per byte |
 | Memory Model | Word-addressed | Byte-addressed |
 | Length Operation | O(n) scan | O(1) if cached |
 | Library Functions | `char`/`lchar` | `str*` functions |
