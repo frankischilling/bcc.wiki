@@ -38,7 +38,9 @@ Complete guide to B syntax, operators, and features
 
 ### [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
 - [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
 The complete `libb.a` standard library
+- [I/O Functions](B_LANGUAGE.md#inputoutput-functions)
 - [String Operations](B_LANGUAGE.md#string-functions)
 - [File I/O](B_LANGUAGE.md#file-io)
 - [System Calls](B_LANGUAGE.md#system-functions)
@@ -61,7 +63,7 @@ Faithful B compiler implementation in C99
 - **Technical Details**: Compiler architecture
 
 ### Historical Implementations
-- **Original B (1972)**: PDP-11, Unix v1
+- **Original B (1969)**: PDP-11, early Unix development
 - **B on Honeywell (1973)**: Ported to GCOS systems
 - **Modern Ports**: Various retrocomputing projects
 
@@ -91,7 +93,7 @@ Faithful B compiler implementation in C99
 ### Compilers
 - **[BCC](../README.md)** - Modern B compiler in C99
 - **[aap/b](https://github.com/aap/b)** - B compiler for historical Unix systems
-- **Original B** - PDP-11 assembler implementation (1972)
+- **Original B** - PDP-11 assembler implementation (1969)
 
 ### Development Environment
 ```bash
@@ -116,7 +118,7 @@ Faithful B compiler implementation in C99
 ```
 BCPL (1967)
     ↓
-    B (1972)
+    B (1969)
     ↓
     C (1974)
     ↓
@@ -213,5 +215,5 @@ x => y;    // x = (x > y)
 **Ready to explore the B programming language?** Choose a topic above to get started!
 
 **Last Updated**: $(date)
-**Version**: B Language Specification (1972)
+**Version**: B Language Specification (1969)
 **Maintained by**: BCC Project
