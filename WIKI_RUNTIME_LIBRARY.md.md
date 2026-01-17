@@ -30,8 +30,8 @@ getchar() → character or EOF
 
 **Examples:**
 ```b
-putchar('A');           // Output 'A'
-putchar(42 + '0');      // Output '4' (42 in ASCII)
+putchar(`A');           // Output 'A'
+putchar(42 + `0');      // Output '4' (42 in ASCII)
 auto ch = getchar();    // Read next character
 ```
 
@@ -108,7 +108,7 @@ lchar(string_ptr, index, new_char) → new_char
 
 **Examples:**
 ```b
-auto str[10];
+auto str 10;
 lchar(str, 0, 'H');
 lchar(str, 1, 'i');
 lchar(str, 2, '*e');         // Terminate string
@@ -196,7 +196,7 @@ if (fd < 0) {
     return 1;
 }
 
-auto buffer[100];
+auto buffer 100;
 auto n = read(fd, buffer, 50);
 close(fd);
 ```
@@ -360,7 +360,7 @@ ctime(buffer) → formatted_string_pointer
 
 **Examples:**
 ```b
-auto timebuf[2];
+auto timebuf 2;
 time(timebuf);                    // Get current time
 auto time_str = ctime(timebuf);   // Format as string
 printf("current time: %s", time_str);
@@ -580,7 +580,7 @@ main() {
         return 1;
     }
 
-    auto buffer[256];
+    auto buffer 256;
     auto n;
 
     while ((n = read(infile, buffer, 256)) > 0) {
@@ -618,8 +618,8 @@ main() {
 
 ```b
 main() {
-    auto input[100];
-    auto output[100];
+    auto input 100;
+    auto output 100;
 
     printf("enter string: ");
     // Read input (simplified - real implementation would loop)
