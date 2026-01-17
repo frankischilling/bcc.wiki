@@ -5,7 +5,7 @@
 
 ## Welcome to the B Programming Language Wiki
 
-**B** is the legendary programming language that served as the direct predecessor to C. Created by Ken Thompson at Bell Labs in 1972, B was the systems programming language used to develop early versions of Unix on the PDP-11 computer.
+**B** is the legendary programming language that served as the direct predecessor to C. Created by Ken Thompson at Bell Labs in 1969, B was the systems programming language used to develop early versions of Unix on the PDP-11 computer.
 
 ---
 
