@@ -9,7 +9,7 @@
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Hello World in B
 ```b
@@ -27,7 +27,7 @@ main() {
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 ### [Language Reference](B_LANGUAGE.md)
 Complete guide to B syntax, operators, and features
@@ -51,7 +51,7 @@ The complete `libb.a` standard library
 
 ---
 
-## 🏗️ Implementation
+## Implementation
 
 ### [BCC Compiler](../README.md)
 Faithful B compiler implementation in C99
@@ -67,7 +67,7 @@ Faithful B compiler implementation in C99
 
 ---
 
-## 📖 Learn B
+## Learn B
 
 ### Beginner Resources
 - **[B Tutorial](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.pdf)** - Original Bell Labs tutorial
@@ -86,7 +86,7 @@ Faithful B compiler implementation in C99
 
 ---
 
-## 🔧 Tools & Resources
+## Tools & Resources
 
 ### Compilers
 - **[BCC](../README.md)** - Modern B compiler in C99
@@ -110,7 +110,7 @@ Faithful B compiler implementation in C99
 
 ---
 
-## 🕰️ Historical Significance
+## Historical Significance
 
 ### The B Family Tree
 ```
@@ -140,7 +140,7 @@ B directly shaped C's design philosophy:
 
 ---
 
-## 🤝 Community & Resources
+## Community & Resources
 
 ### Online Communities
 - **Unix Heritage Society**: Historical Unix documentation
@@ -159,7 +159,7 @@ Found an error? Have additional examples? Want to improve the documentation?
 
 ---
 
-## 📋 Quick Reference
+## Quick Reference
 
 ### Basic Program Structure
 ```b
