@@ -103,7 +103,7 @@ lchar(string_ptr, index, new_char) → new_char
 
 **String Representation:**
 - Strings are word arrays
-- Characters packed 1-2 per word
+- Character constants can pack up to 4 ASCII bytes into one word (right-justified)
 - Terminated with `*e` (EOT)
 
 **Examples:**
