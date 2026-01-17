@@ -141,8 +141,8 @@ to_upper(src, dst) {
 
     i = 0;
     while ((c = char(src, i)) != '*e') {
-        if (c >= 'a' && c <= 'z')
-            c = c - ('a' - 'A');
+        if (c >= `a' && c <= `z')
+            c = c - (`a' - `A');
         lchar(dst, i, c);
         i =+ 1;
     }
@@ -212,13 +212,52 @@ word to_upper(word s) {
     return (word)result;
 }
 
-word main(void) {
-    word str[100] = {'h','e','l','l','o',' ','w','o','r','l','d',4};
-    word len = length((word)str);
+word length(word s) {
+    word i = 0;
+    while (b_char(s, i) != 4) {  // *e = ASCII 4 (EOT)
+        i = i + 1;
+    }
+    return i;
+}
 
-    b_printf((word)"original: %s\n", (word)str);
-    b_printf((word)"length: %d\n", len);
-    b_printf((word)"uppercase: %s\n", to_upper((word)str));
+word to_upper(word src, word dst) {
+    word i = 0;
+    word c;
+
+    while ((c = b_char(src, i)) != 4) {
+        if (c >= 'a' && c <= 'z') {
+            c = c - ('a' - 'A');
+        }
+        b_lchar(dst, i, c);
+        i = i + 1;
+    }
+    b_lchar(dst, i, 4);
+}
+
+word reverse(word src, word dst) {
+    word len = length(src);
+    word i = 0;
+
+    while (i < len) {
+        b_lchar(dst, i, b_char(src, len - 1 - i));
+        i = i + 1;
+    }
+    b_lchar(dst, i, 4);
+}
+
+word main(void) {
+    word s = (word)"hello world*e";  // String literal address
+    word up[100];
+    word rev[100];
+
+    b_printf((word)"original: %s\n", s);
+    b_printf((word)"length: %d\n", length(s));
+
+    to_upper(s, up);
+    b_printf((word)"uppercase: %s\n", up);
+
+    reverse(s, rev);
+    b_printf((word)"reversed: %s\n", rev);
     return 0;
 }
 ```
@@ -323,7 +362,7 @@ reverse_array(arr, size) {
 ```
 
 ### Key Concepts
-- **Array Declaration**: `auto numbers[10];` creates vector of size 10
+- **Array Declaration**: `auto numbers 10;` creates vector of size 10
 - **Array Indexing**: `arr[i]` accesses elements (0-based)
 - **Pass by Reference**: Arrays are passed by reference automatically
 - **Array Bounds**: No automatic bounds checking in B
@@ -576,7 +615,7 @@ gcd(a, b) {
 ```b
 main() {
     auto op;
-    op = '+';
+    op = `+';
     auto a;
     a = 10;
     auto b;
@@ -584,13 +623,13 @@ main() {
 
     printf("%d %c %d = ", a, op, b);
 
-    if (op == '+')
+    if (op == `+')
         printf("%d", a + b);
-    else if (op == '-')
+    else if (op == `-')
         printf("%d", a - b);
-    else if (op == '**')
+    else if (op == `*')
         printf("%d", a * b);
-    else if (op == '/') {
+    else if (op == `/') {
         if (b != 0) printf("%d", a / b);
         else printf("division by zero");
     } else
@@ -651,7 +690,7 @@ print_words(s) {
     inword = 0;
 
     while ((c = char(s, i)) != '*e') {
-        if (c != ' ' && c != '*t' && c != '*n') {
+        if (c != ` ' && c != `*t' && c != `*n') {
             if (!inword) {
                 printf("  ");
                 inword = 1;
@@ -718,8 +757,8 @@ safe_get(arr, size, index, result) {
 ```b
 main() {
     auto filename 20;
-    filename[0]='d'; filename[1]='a'; filename[2]='t'; filename[3]='a';
-    filename[4]='.'; filename[5]='t'; filename[6]='x'; filename[7]='t';
+    filename[0]=`d'; filename[1]=`a'; filename[2]=`t'; filename[3]=`a';
+    filename[4]=`.'; filename[5]=`t'; filename[6]=`x'; filename[7]=`t';
     filename[8]='*e';
     auto buffer 100;
 
