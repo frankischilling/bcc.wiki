@@ -41,7 +41,7 @@ The complete `libb.a` standard library:
 - [I/O Functions](WIKI_IO_FUNCTIONS.md)
 - [String Operations](WIKI_STRING_OPERATIONS.md)
 - [File I/O](WIKI_FILE_IO.md)
-- [System Calls](B_LANGUAGE.md#system-functions)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
 
 
 ### [Examples](B_LANGUAGE.md#examples)
