@@ -50,10 +50,10 @@ lchar(string_ptr, index, new_char) → new_char
 
 **Examples:**
 ```b
-auto str[20];
-lchar(str, 0, 'H');
-lchar(str, 1, 'i');
-lchar(str, 2, '*e');         // Terminate
+auto str 20;
+lchar(str, 0, `H');
+lchar(str, 1, `i');
+lchar(str, 2, `*e');         // Terminate
 
 auto first;
 first = char(str, 0);         // Gets 'H'
@@ -69,11 +69,11 @@ B packs 1-2 characters into each 16-bit word:
 ```b
 // Single character in a word
 auto ch;
-ch = 'A';                   // 0x0041 (ASCII 'A' in low byte)
+ch = `A';                   // 0x0041 (ASCII 'A' in low byte)
 
 // Packed characters
 auto packed;
-packed = 'Hi';              // 0x4869 ('H' high byte, 'i' low byte)
+packed = `Hi';              // 0x4869 ('H' high byte, 'i' low byte)
 
 // Extracting packed characters
 auto high;
@@ -91,7 +91,8 @@ low = packed & 255;         // 'i' (105)
 
 ```b
 strlen(s) {
-    auto len = 0;
+    auto len;
+    len = 0;
     while (char(s, len) != '*e') {
         len =+ 1;
     }
@@ -103,7 +104,8 @@ strlen(s) {
 
 ```b
 strcpy(dest, src) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(src, i)) != '*e') {
         lchar(dest, i, c);
@@ -118,7 +120,8 @@ strcpy(dest, src) {
 
 ```b
 strcmp(s1, s2) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c1, c2;
     while (1) {
         c1 = char(s1, i);
@@ -134,8 +137,10 @@ strcmp(s1, s2) {
 
 ```b
 strcat(dest, src) {
-    auto dest_len = strlen(dest);
-    auto i = 0;
+    auto dest_len;
+    dest_len = strlen(dest);
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(src, i)) != '*e') {
         lchar(dest, dest_len + i, c);
@@ -150,9 +155,11 @@ strcat(dest, src) {
 
 ```b
 substring(dest, src, start, length) {
-    auto i = 0;
+    auto i;
+    i = 0;
     while (i < length) {
-        auto c = char(src, start + i);
+        auto c;
+        c = char(src, start + i);
         if (c == '*e') break;
         lchar(dest, i, c);
         i =+ 1;
@@ -171,7 +178,8 @@ substring(dest, src, start, length) {
 ```b
 // Dynamic string building
 auto buffer[256];
-auto pos = 0;
+auto pos;
+    pos = 0;
 
 append_char(buffer, pos_ptr, ch) {
     lchar(buffer, *pos_ptr, ch);
@@ -179,7 +187,8 @@ append_char(buffer, pos_ptr, ch) {
 }
 
 append_string(buffer, pos_ptr, str) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(str, i)) != '*e') {
         lchar(buffer, *pos_ptr, c);
@@ -194,10 +203,11 @@ terminate_string(buffer, pos) {
 
 // Usage
 auto buf[100];
-auto pos = 0;
+auto pos;
+    pos = 0;
 append_string(buf, &pos, "Hello ");
 append_string(buf, &pos, "World");
-append_char(buf, &pos, '!');
+append_char(buf, &pos, `!');
 terminate_string(buf, pos);
 // buf now contains "Hello World!*e"
 ```
@@ -208,14 +218,16 @@ terminate_string(buf, pos);
 // Integer to string
 utoa(num, buffer) {
     if (num == 0) {
-        lchar(buffer, 0, '0');
-        lchar(buffer, 1, '*e');
+        lchar(buffer, 0, `0');
+        lchar(buffer, 1, `*e');
         return buffer;
     }
 
     auto temp[10];  // Enough for 16-bit
-    auto i = 0;
-    auto negative = 0;
+    auto i;
+    i = 0;
+    auto negative;
+    negative = 0;
 
     if (num < 0) {
         negative = 1;
@@ -223,13 +235,14 @@ utoa(num, buffer) {
     }
 
     while (num > 0) {
-        temp[i++] = '0' + (num % 10);
+        temp[i++] = `0' + (num % 10);
         num =/ 10;
     }
 
-    auto pos = 0;
+    auto pos;
+    pos = 0;
     if (negative) {
-        lchar(buffer, pos++, '-');
+        lchar(buffer, pos++, `-');
     }
 
     while (i > 0) {
@@ -243,20 +256,24 @@ utoa(num, buffer) {
 ### String Tokenization
 
 ```b
-// Simple word tokenizer
-tokenize(text, delimiters) {
-    auto words[10][20];  // Array of word buffers
-    auto word_count = 0;
-    auto i = 0;
-    auto word_pos = 0;
-    auto in_word = 0;
+// Simple word tokenizer (B-style - limited by B's string handling)
+tokenize(text, buffer, delimiters) {
+    auto word_start;
+    word_start = 0;
+    auto i;
+    i = 0;
+    auto word_count;
+    word_count = 0;
 
-    while (char(text, i) != '*e' && word_count < 10) {
-        auto c = char(text, i);
+    while (char(text, i) != '*e') {
+        auto c;
+        c = char(text, i);
 
         // Check if delimiter
-        auto is_delim = 0;
-        auto j = 0;
+        auto is_delim;
+        is_delim = 0;
+        auto j;
+        j = 0;
         while (char(delimiters, j) != '*e') {
             if (c == char(delimiters, j)) {
                 is_delim = 1;
@@ -266,27 +283,33 @@ tokenize(text, delimiters) {
         }
 
         if (is_delim) {
-            if (in_word) {
-                // End current word
-                lchar(words[word_count], word_pos, '*e');
+            if (i > word_start) {
+                // Copy word to buffer
+                auto k;
+                k = 0;
+                while (word_start + k < i) {
+                    lchar(buffer, word_count * 20 + k, char(text, word_start + k));
+                    k =+ 1;
+                }
+                lchar(buffer, word_count * 20 + k, '*e');
                 word_count =+ 1;
-                word_pos = 0;
-                in_word = 0;
+                if (word_count >= 10) break;  // Max 10 words
             }
-        } else {
-            // Add to current word
-            if (!in_word) {
-                in_word = 1;
-            }
-            lchar(words[word_count], word_pos++, c);
+            word_start = i + 1;
         }
 
         i =+ 1;
     }
 
     // Handle final word
-    if (in_word) {
-        lchar(words[word_count], word_pos, '*e');
+    if (i > word_start && word_count < 10) {
+        auto k;
+        k = 0;
+        while (word_start + k < i) {
+            lchar(buffer, word_count * 20 + k, char(text, word_start + k));
+            k =+ 1;
+        }
+        lchar(buffer, word_count * 20 + k, '*e');
         word_count =+ 1;
     }
 
@@ -302,11 +325,11 @@ tokenize(text, delimiters) {
 
 ```b
 is_digit(c) {
-    return c >= '0' && c <= '9';
+    return c >= `0' && c <= `9';
 }
 
 is_alpha(c) {
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    return (c >= `a' && c <= `z') || (c >= `A' && c <= `Z');
 }
 
 is_alnum(c) {
@@ -314,15 +337,15 @@ is_alnum(c) {
 }
 
 is_space(c) {
-    return c == ' ' || c == '*t' || c == '*n' || c == '*r';
+    return c == ` ' || c == `*t' || c == `*n' || c == `*r';
 }
 
 is_upper(c) {
-    return c >= 'A' && c <= 'Z';
+    return c >= `A' && c <= `Z';
 }
 
 is_lower(c) {
-    return c >= 'a' && c <= 'z';
+    return c >= `a' && c <= `z';
 }
 ```
 
@@ -331,14 +354,14 @@ is_lower(c) {
 ```b
 to_upper(c) {
     if (is_lower(c)) {
-        return c + ('A' - 'a');
+        return c + (`A' - `a');
     }
     return c;
 }
 
 to_lower(c) {
     if (is_upper(c)) {
-        return c + ('a' - 'A');
+        return c + (`a' - `A');
     }
     return c;
 }
@@ -354,7 +377,8 @@ toggle_case(c) {
 
 ```b
 str_upper(str) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(str, i)) != '*e') {
         lchar(str, i, to_upper(c));
@@ -364,7 +388,8 @@ str_upper(str) {
 }
 
 str_lower(str) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(str, i)) != '*e') {
         lchar(str, i, to_lower(c));
@@ -382,7 +407,8 @@ str_lower(str) {
 
 ```b
 strchr(str, ch) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(str, i)) != '*e') {
         if (c == ch) return i;
@@ -392,8 +418,10 @@ strchr(str, ch) {
 }
 
 strrchr(str, ch) {
-    auto len = strlen(str);
-    auto i = len - 1;
+    auto len;
+    len = strlen(str);
+    auto i;
+    i = len - 1;
     while (i >= 0) {
         if (char(str, i) == ch) return i;
         i =- 1;
@@ -406,16 +434,21 @@ strrchr(str, ch) {
 
 ```b
 strstr(haystack, needle) {
-    auto h_len = strlen(haystack);
-    auto n_len = strlen(needle);
+    auto h_len;
+    h_len = strlen(haystack);
+    auto n_len;
+    n_len = strlen(needle);
 
     if (n_len == 0) return 0;
     if (n_len > h_len) return -1;
 
-    auto i = 0;
+    auto i;
+    i = 0;
     while (i <= h_len - n_len) {
-        auto j = 0;
-        auto found = 1;
+        auto j;
+    j = 0;
+        auto found;
+    found = 1;
 
         while (j < n_len) {
             if (char(haystack, i + j) != char(needle, j)) {
@@ -441,7 +474,8 @@ strstr(haystack, needle) {
 
 ```b
 memcpy(dest, src, count) {
-    auto i = 0;
+    auto i;
+    i = 0;
     while (i < count) {
         lchar(dest, i, char(src, i));
         i =+ 1;
@@ -453,14 +487,16 @@ memmove(dest, src, count) {
     // Handle overlapping regions
     if (dest < src) {
         // Copy forward
-        auto i = 0;
+        auto i;
+    i = 0;
         while (i < count) {
             lchar(dest, i, char(src, i));
             i =+ 1;
         }
     } else {
         // Copy backward
-        auto i = count - 1;
+        auto i;
+        i = count - 1;
         while (i >= 0) {
             lchar(dest, i, char(src, i));
             i =- 1;
@@ -474,10 +510,13 @@ memmove(dest, src, count) {
 
 ```b
 memcmp(s1, s2, count) {
-    auto i = 0;
+    auto i;
+    i = 0;
     while (i < count) {
-        auto c1 = char(s1, i);
-        auto c2 = char(s2, i);
+        auto c1;
+        c1 = char(s1, i);
+        auto c2;
+        c2 = char(s2, i);
         if (c1 != c2) return c1 - c2;
         i =+ 1;
     }
@@ -503,8 +542,10 @@ printf("Character: %c*n", ch);
 ```b
 // Conceptual printf implementation
 printf(fmt, ...) {
-    auto s = fmt;
-    auto arg_index = 0;
+    auto s;
+    s = fmt;
+    auto arg_index;
+    arg_index = 0;
 
     while (*s) {
         if (*s != '%') {
@@ -550,7 +591,8 @@ print_base(n, base) {
 
     // Convert to digits (in reverse)
     auto digits[16];
-    auto i = 0;
+    auto i;
+    i = 0;
 
     while (n > 0) {
         digits[i++] = (n % base) + '0';
@@ -575,12 +617,14 @@ print_base(n, base) {
 main() {
     auto buffer[1024];
     auto word_count[256];    // Simple hash table
-    auto max_words = 256;
+    auto max_words;
+    max_words = 256;
 
     printf("Enter text (end with Ctrl+D):*n");
 
     // Read all input
-    auto pos = 0;
+    auto pos;
+    pos = 0;
     auto c;
     while ((c = getchar()) >= 0 && pos < 1024) {
         buffer[pos++] = c;
@@ -596,11 +640,14 @@ main() {
 }
 
 count_words(text, counts, max_words) {
-    auto i = 0;
-    auto word_start = -1;
+    auto i;
+    i = 0;
+    auto word_start;
+    word_start = -1;
 
     while (char(text, i) != '*e') {
-        auto c = char(text, i);
+        auto c;
+    c = char(text, i);
 
         if (is_alpha(c)) {
             if (word_start == -1) {
@@ -609,7 +656,8 @@ count_words(text, counts, max_words) {
         } else {
             if (word_start != -1) {
                 // Found word end
-                auto word_len = i - word_start;
+                auto word_len;
+    word_len = i - word_start;
                 if (word_len < 20) {  // Reasonable word length
                     // Extract word
                     auto word[20];
@@ -619,7 +667,8 @@ count_words(text, counts, max_words) {
                     str_lower(word);
 
                     // Count this word
-                    auto hash = simple_hash(word);
+                    auto hash;
+    hash = simple_hash(word);
                     counts[hash % max_words] =+ 1;
                 }
                 word_start = -1;
@@ -631,8 +680,10 @@ count_words(text, counts, max_words) {
 }
 
 simple_hash(word) {
-    auto hash = 0;
-    auto i = 0;
+    auto hash;
+    hash = 0;
+    auto i;
+    i = 0;
     auto c;
     while ((c = char(word, i)) != '*e') {
         hash = hash * 31 + c;
@@ -642,7 +693,8 @@ simple_hash(word) {
 }
 
 display_frequencies(counts, max_words) {
-    auto i = 0;
+    auto i;
+    i = 0;
     while (i < max_words) {
         if (counts[i] > 0) {
             printf("Slot %d: %d*n", i, counts[i]);
@@ -659,25 +711,28 @@ display_frequencies(counts, max_words) {
 process_command(cmd, buffer) {
     // Commands: p (print), d (delete), i (insert), q (quit)
 
-    auto cmd_char = char(cmd, 0);
+    auto cmd_char;
+    cmd_char = char(cmd, 0);
 
-    if (cmd_char == 'p') {
+    if (cmd_char == `p') {
         printf("%s*n", buffer);
-    } else if (cmd_char == 'd') {
+    } else if (cmd_char == `d') {
         // Delete all text
-        lchar(buffer, 0, '*e');
+        lchar(buffer, 0, `*e');
         printf("Buffer cleared*n");
-    } else if (cmd_char == 'i') {
+    } else if (cmd_char == `i') {
         printf("Enter text to insert: ");
-        auto insert_pos = strlen(buffer);
-        auto pos = insert_pos;
+        auto insert_pos;
+    insert_pos = strlen(buffer);
+        auto pos;
+    pos = insert_pos;
         auto c;
-        while ((c = getchar()) != '*n' && c != '*e') {
+        while ((c = getchar()) != `*n' && c != `*e') {
             lchar(buffer, pos++, c);
         }
-        lchar(buffer, pos, '*e');
+        lchar(buffer, pos, `*e');
         printf("Text inserted*n");
-    } else if (cmd_char == 'q') {
+    } else if (cmd_char == `q') {
         return 1;  // Quit
     } else {
         printf("Unknown command*n");
@@ -705,7 +760,8 @@ line_editor() {
 }
 
 read_line(buffer, max_len) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while (i < max_len - 1 && (c = getchar()) != '*n' && c != '*e') {
         lchar(buffer, i++, c);
@@ -751,7 +807,8 @@ read_line(buffer, max_len) {
 if (strlen(s) > 0 && char(s, strlen(s) - 1) == 'x')
 
 // Good: calculate once
-auto len = strlen(s);
+auto len;
+    len = strlen(s);
 if (len > 0 && char(s, len - 1) == 'x')
 ```
 
@@ -773,7 +830,8 @@ utoa(another, temp);
 
 ```b
 safe_char(str, index) {
-    auto len = strlen(str);
+    auto len;
+    len = strlen(str);
     if (index < 0 || index >= len) {
         printf("String index out of bounds*n");
         return '*e';
@@ -782,7 +840,8 @@ safe_char(str, index) {
 }
 
 safe_lchar(str, index, c) {
-    auto len = strlen(str);
+    auto len;
+    len = strlen(str);
     if (index < 0 || index > len) {  // Allow writing terminator
         printf("String index out of bounds*n");
         return '*e';
@@ -795,7 +854,8 @@ safe_lchar(str, index, c) {
 
 ```b
 strncpy(dest, src, max_len) {
-    auto i = 0;
+    auto i;
+    i = 0;
     auto c;
     while (i < max_len - 1 && (c = char(src, i)) != '*e') {
         lchar(dest, i, c);
