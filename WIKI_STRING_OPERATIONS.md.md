@@ -55,8 +55,11 @@ lchar(str, 0, 'H');
 lchar(str, 1, 'i');
 lchar(str, 2, '*e');         // Terminate
 
-auto first = char(str, 0);   // Gets 'H'
-auto second = char(str, 1);  // Gets 'i'
+auto first;
+first = char(str, 0);         // Gets 'H'
+
+auto second;
+second = char(str, 1);        // Gets 'i'
 ```
 
 ### Character Packing
@@ -65,14 +68,19 @@ B packs 1-2 characters into each 16-bit word:
 
 ```b
 // Single character in a word
-auto ch = 'A';              // 0x0041 (ASCII 'A' in low byte)
+auto ch;
+ch = 'A';                   // 0x0041 (ASCII 'A' in low byte)
 
 // Packed characters
-auto packed = 'Hi';         // 0x4869 ('H' high byte, 'i' low byte)
+auto packed;
+packed = 'Hi';              // 0x4869 ('H' high byte, 'i' low byte)
 
 // Extracting packed characters
-auto high = packed >> 8;    // 'H' (72)
-auto low = packed & 255;    // 'i' (105)
+auto high;
+high = packed >> 8;         // 'H' (72)
+
+auto low;
+low = packed & 255;         // 'i' (105)
 ```
 
 ---
@@ -841,5 +849,8 @@ strncpy(dest, src, max_len) {
 - [B Programming Language Reference](B_LANGUAGE.md)
 - [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
 - [I/O Functions](WIKI_IO_FUNCTIONS.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
+- [Examples](WIKI_EXAMPLES.md)
