@@ -213,6 +213,6 @@ x => y;    // x = (x > y)
 
 **Ready to explore the B programming language?** Choose a topic above to get started!
 
-**Last Updated**: $(date)
+**Last Updated**: January 16, 2026
 **Version**: B Language Specification (1969)
 **Maintained by**: BCC Project
