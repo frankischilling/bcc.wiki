@@ -339,5 +339,5 @@ main() {
 
 - [B Programming Language Reference](B_LANGUAGE.md)
 - [Control Structures](WIKI_CONTROL_STRUCTURES.md)
-- [Functions](B_LANGUAGE.md#functions)
+- [Functions](WIKI_FUNCTIONS.md)
 - [Arrays & Pointers](B_LANGUAGE.md#arrays-and-pointers)
