@@ -327,7 +327,7 @@ calculator() {
     auto result;
     if (op == '+') result = a + b;
     else if (op == '-') result = a - b;
-    else if (op == '*') result = a * b;
+    else if (op == '**') result = a * b;
     else if (op == '/') {
         if (b == 0) {
             printf("division by zero*n");
@@ -779,5 +779,11 @@ main() {
 
 - [B Programming Language Reference](B_LANGUAGE.md)
 - [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
+- [String Operations](WIKI_STRING_OPERATIONS.md)
 - [Data Types & Literals](WIKI_DATA_TYPES.md)
+- [Control Structures](WIKI_CONTROL_STRUCTURES.md)
+- [Functions](WIKI_FUNCTIONS.md)
 - [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
+- [Examples](WIKI_EXAMPLES.md)
