@@ -338,6 +338,6 @@ main() {
 ## See Also
 
 - [B Programming Language Reference](B_LANGUAGE.md)
-- [Control Structures](B_LANGUAGE.md#control-structures)
+- [Control Structures](WIKI_CONTROL_STRUCTURES.md)
 - [Functions](B_LANGUAGE.md#functions)
 - [Arrays & Pointers](B_LANGUAGE.md#arrays-and-pointers)
