@@ -28,6 +28,26 @@ auto fd = open("file.txt", 0);  // Returns 3, 4, 5, etc.
 
 ---
 
+## I/O Units and Redirection
+
+Much of B's I/O is driven by the implicit input/output units used by `getchar`/`getstr` and `putchar`/`putstr`.
+
+- There is one active input unit (`rd.unit`) and one active output unit (`wr.unit`). Defaults at program start: `rd.unit = 0` (terminal input) and `wr.unit = -1` (terminal output). Valid unit numbers are `-1` through `10`.
+- `openr(u, "cat/file")` binds unit `u` to the given file for input and updates `rd.unit` so subsequent `getchar`/`getstr` read from that file. An empty string or negative unit restores terminal input. If the file is missing or reaches EOF, further reads produce `*e`.
+- `openw(u, "cat/file")` binds unit `u` to the given file for output and updates `wr.unit` so `putchar`/`putstr`/`printf` write there. An empty string or negative unit restores terminal output.
+- If a unit is already open, `openr`/`openw` close it first. Files are also closed this way on normal termination. Closing a unit in user code likewise returns it to the terminal.
+- `flush()` forces the current output unit to write buffered data without adding a newline. This is how to print a prompt and then read a reply on the same line:
+  ```b
+  putstr("old or new?");
+  flush();
+  getstr(s);
+  ```
+- `reread()` makes the next read return the program's command line when called before the first `getchar`/`getstr`.
+
+File name rules mirror the original B system: `"cat/file"`, `"/file"`, or `"file"` are accepted; names with `/` are treated as permanent files.
+
+---
+
 ## Opening and Closing Files
 
 ### File Opening
