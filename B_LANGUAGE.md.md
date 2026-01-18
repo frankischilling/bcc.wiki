@@ -1,536 +1,417 @@
-# Control Structures
+# B Programming Language Reference
 
-B provides essential control flow constructs for conditional execution, loops, and multi-way branching. This page covers B's control structures in detail, including syntax, semantics, and implementation notes.
+This document provides comprehensive documentation for the B programming language, as implemented by Ken Thompson in 1969 for early Unix development on the PDP-11.
 
----
+## Overview
 
-## Conditional Execution
+B is a simple, typeless programming language developed by Ken Thompson at Bell Labs as the predecessor to C. B was designed for systems programming on early Unix systems and influenced the development of C.
 
-### If Statement
+> "B was a programming language I designed in 1972 for the nascent Unix operating system... It was a stripped-down version of BCPL with no types at all." - Ken Thompson
 
-B's `if` statement evaluates a condition and executes code conditionally:
+## Language Characteristics
+
+### Untyped Language
+- **Single Data Type**: All values are machine "words" (16-bit integers on PDP-11)
+- **No Type Declarations**: Variables hold integer values only
+- **Implicit Operations**: All operations work on word-sized integers
+- **Word Arithmetic**: Operations wrap at 16-bit boundaries
+
+### Memory Model
+- **Word-Addressed**: Pointers refer to word boundaries by default
+- **Character Packing**: Multi-character constants packed into single words
+- **String Termination**: Strings end with `*e` (EOT, ASCII 4) instead of null bytes
+
+## Syntax and Features
+
+### Program Structure
+
+B programs consist of:
+- External variable declarations (`extrn`)
+- Function definitions
+- Global auto declarations (for compatibility)
 
 ```b
-if (condition) {
-    // statements executed if condition is non-zero (true)
+// External declarations
+extrn putchar, getchar;
+
+// Global variables
+auto global_var;
+
+// Function definition
+main() {
+    // Function body
 }
 ```
 
-**Condition Evaluation:**
-- Any non-zero value is considered "true"
-- Zero is considered "false"
-- All data types are treated as integers for condition evaluation
+### Variable Declarations
 
-### If-Else Statement
+**Auto Variables** (local scope):
+```b
+auto x;           // Single variable
+auto y, z;        // Multiple variables
+auto arr[10];     // Array with size
+auto vec[5] 1,2,3,4,5;  // Array with initialization
+```
+
+**External Variables** (global scope):
+```b
+extrn x;          // Declaration only
+x = 42;           // Definition with initialization
+x[10];            // Array declaration
+x[5] 1,2,3,4,5;   // Array with comma-separated initialization
+```
+
+### Functions
+
+Function definitions follow a simple syntax:
+```b
+function_name(parameter1, parameter2) {
+    auto local_var;
+    // Function body
+    return expression;
+}
+```
+
+**Function Calls**:
+```b
+result = function_name(arg1, arg2);
+putchar('A');
+```
+
+### Expressions
+
+#### Operators and Precedence
+
+B's operator precedence (highest to lowest):
+
+1. **Primary**: `x`, `123`, `"string"`, `(expr)`, `func(args)`, `arr[index]`
+2. **Unary**: `-`, `!`, `*`, `&`, `++`, `--`
+3. **Multiplicative**: `*`, `/`, `%`
+4. **Additive**: `+`, `-`, `<<`, `>>`
+5. **Relational**: `<`, `<=`, `>`, `>=`
+6. **Equality**: `==`, `!=`
+7. **Bitwise AND**: `&`
+8. **Bitwise OR**: `|`
+9. **Assignment**: `=`, `=+`, `=-`, `=*`, `=/`, `=%`, `<<=`, `>>=`, `&=`, `|=`
+
+#### Assignment Operators
+
+B uses unique assignment operators where the operation is written after the `=`:
+
+```b
+x =+ 5;    // x += 5;  (add 5 to x)
+x =- 3;    // x -= 3;  (subtract 3 from x)
+x =* 2;    // x *= 2;  (multiply x by 2)
+x =/ 4;    // x /= 4;  (divide x by 4)
+x =% 3;    // x %= 3;  (modulo x by 3)
+```
+
+#### Relational Assignments
+
+B supports relational assignment operators:
+
+```b
+x =< y;    // x = (x < y)
+x => y;    // x = (x > y)
+x =<= y;   // x = (x <= y)
+x =>= y;   // x = (x >= y)
+x === y;   // x = (x == y)
+x =!= y;   // x = (x != y)
+```
+
+### Control Structures
+
+#### Conditional Statements
 
 ```b
 if (condition) {
-    // executed when condition is true
+    // then branch
+}
+
+if (condition) {
+    // then branch
 } else {
-    // executed when condition is false
+    // else branch
 }
 ```
 
-**Key Points:**
-- `else` binds to the nearest preceding `if`
-- Nesting works as expected
-- No boolean type - conditions are integer expressions
-
----
-
-## Loops
-
-### While Loop
-
-B's `while` loop repeatedly executes a block while a condition remains true:
+#### Loops
 
 ```b
 while (condition) {
-    // loop body - executed while condition is non-zero
+    // loop body
 }
 ```
 
-**Execution Flow:**
-1. Evaluate condition
-2. If condition is zero (false), exit loop
-3. If condition is non-zero (true), execute body and repeat
-
-### Loop Control
-
-Unlike modern languages, B does not have `break` or `continue` statements. Loop termination relies on condition evaluation.
-
-**Typical Patterns:**
-```b
-// Counter-controlled loop
-auto i = 0;
-while (i < 10) {
-    // do something
-    i =+ 1;
-}
-
-// Condition-controlled loop
-auto done = 0;
-while (!done) {
-    // do something
-    if (some_condition) {
-        done = 1;  // exit loop
-    }
-}
-```
-
----
-
-## Multi-Way Branching
-
-### Switch Statement
-
-B's `switch` statement provides multi-way branching based on value comparison:
+#### Switch Statements
 
 ```b
 switch (expression) {
 case constant1:
-    // statements for constant1
+    // statements
 case constant2:
-    // statements for constant2
-    // execution falls through by default
+    // statements
 }
 ```
 
-**Important Characteristics:**
-- **Fall-through behavior**: Execution continues to next case unless explicitly handled
-- **No break statements**: B doesn't have `break` - use other control flow
-- **Integer constants only**: Case labels must be constant integer expressions
-- **No default case**: B doesn't have `default` keyword
-
-### Switch Implementation
-
-B's switch is compiled differently than C's:
-
-```b
-// B switch statement
-switch (x) {
-case 1:
-    stmt1;
-case 2:
-    stmt2;
-}
-```
-
-**Compiled as:**
-```c
-// Generated C code
-for (;;) {
-    word __sw = x;
-    goto __bsw0_dispatch;
-
-    __bsw0_case1: /* case 1 code */ goto __bsw0_end;
-    __bsw0_case2: /* case 2 code */ goto __bsw0_end;
-
-    __bsw0_dispatch:
-        if (__sw == 1) goto __bsw0_case1;
-        if (__sw == 2) goto __bsw0_case2;
-        goto __bsw0_end;
-
-    __bsw0_end:
-        break;
-}
-```
-
-**Switch Semantics:**
-- Cases are checked in source code order
-- Fall-through occurs naturally (no implicit breaks)
-- To exit switch, modify the control variable or use goto
-
-### Practical Switch Usage
-
-```b
-// Character classification
-auto c = getchar();
-switch (c) {
-case 'a':
-case 'e':
-case 'i':
-case 'o':
-case 'u':
-    vowel = 1;
-case ' ':
-case '\t':
-case '\n':
-    whitespace = 1;
-    // falls through to default
-default:
-    other = 1;
-}
-```
-
-**Exit Strategies:**
-```b
-// Method 1: Modify switch variable
-switch (choice) {
-case 1:
-    handle_one();
-    choice = 0;  // exit switch
-case 2:
-    handle_two();
-    choice = 0;  // exit switch
-}
-
-// Method 2: Use goto to exit
-switch (choice) {
-case 1:
-    handle_one();
-    goto switch_end;
-case 2:
-    handle_two();
-    goto switch_end;
-}
-switch_end:
-```
-
----
-
-## Goto and Labels
-
-### Unconditional Jump
-
-B supports `goto` statements for direct jumps to labeled statements:
+#### Goto and Labels
 
 ```b
 goto label_name;
 
-// ... code ...
-
 label_name:
-statement;
+    statement;
 ```
 
-**Label Syntax:**
-- Labels are identifiers followed by a colon
-- Labels must be unique within a function
-- Execution continues at the labeled statement
+### Data Types and Literals
 
-### Goto Use Cases
-
-**Error Handling:**
+#### Numeric Literals
 ```b
-if (error_condition) {
-    cleanup();
-    goto error_exit;
+123     // Decimal
+012     // Octal (leading zero)
+0x1A    // Hexadecimal (if supported)
+```
+
+#### Character Constants
+```b
+'A'           // Single character
+'AB'          // Two characters packed into one word
+'*e'          // Escape sequence for EOT
+'*n'          // Newline
+'*t'          // Tab
+'*0'          // Null character
+```
+
+#### String Literals
+```b
+"hello world"           // String literal
+"hello*e"               // Explicit EOT termination
+"line 1*nline 2"        // Multi-line string
+```
+
+### Arrays and Pointers
+
+#### Array Declaration and Access
+```b
+auto arr[10];           // Declare array of 10 words
+arr[5] = 42;            // Access element (word-addressed)
+```
+
+#### Pointer Operations
+```b
+auto p;                 // Pointer variable
+p = &variable;          // Address-of operator
+value = *p;             // Dereference operator
+```
+
+### Advanced Features
+
+#### Comma-Separated Initializers
+
+B supports comma-separated initializers for external variables:
+
+```b
+// Scalar initialization
+x 42;
+
+// Array initialization
+arr[5] 1, 2, 3, 4, 5;
+
+// Blob initialization (contiguous words)
+data { 10, 20, 30, 40 };
+```
+
+#### Vector Operations
+
+Arrays in B are word-addressed by default:
+```b
+auto vec[100];
+vec[0] = 1;        // First element
+vec[99] = 100;     // Last element
+```
+
+#### Function Parameters
+
+Functions can take parameters:
+```b
+print_number(n) {
+    putchar(n + '0');
 }
 
-// normal processing
-
-error_exit:
-return -1;
-```
-
-**Loop Control (simulating break/continue):**
-```b
-auto i = 0;
-loop_start:
-    if (i >= 10) goto loop_end;
-
-    // loop body
-    if (some_condition) goto loop_start;  // continue
-    if (error_condition) goto loop_end;  // break
-
-    i =+ 1;
-    goto loop_start;
-loop_end:
-```
-
-**State Machines:**
-```b
-state_machine:
-    switch (state) {
-    case STATE_INIT:
-        initialize();
-        state = STATE_PROCESS;
-        goto state_machine;
-    case STATE_PROCESS:
-        process_data();
-        if (done) state = STATE_CLEANUP;
-        goto state_machine;
-    case STATE_CLEANUP:
-        cleanup();
-        goto exit;
-    }
-exit:
-```
-
----
-
-## Control Flow Patterns
-
-### Common Idioms
-
-**Infinite Loop:**
-```b
-while (1) {
-    // infinite loop
-    if (should_exit) goto exit_loop;
-}
-exit_loop:
-```
-
-**Do-While Equivalent:**
-```b
-loop_body:
-    // do something
-    if (condition) goto loop_body;
-```
-
-**For Loop Simulation:**
-```b
-auto i = 0;          // initialization
-while (i < 10) {     // condition
-    // loop body
-    i =+ 1;          // increment
+main() {
+    print_number(5);
 }
 ```
 
-**Early Return Pattern:**
+## Runtime Library (libb.a)
+
+B programs have access to a comprehensive runtime library:
+
+### Input/Output Functions
+- `putchar(c)` - Output character
+- `getchar()` - Input character
+- `print(expr)` - Print expression value
+- `printf(fmt, ...)` - Formatted output
+
+### String Functions
+- `char(str, i)` - Get character at index
+- `lchar(str, i, c)` - Set character at index
+
+### File I/O
+- `open(name, mode)` - Open file
+- `close(fd)` - Close file
+- `read(fd, buf, n)` - Read from file
+- `write(fd, buf, n)` - Write to file
+- `creat(name, mode)` - Create file
+- `seek(fd, offset, whence)` - Seek in file
+
+### Process Control
+- `fork()` - Create process
+- `wait()` - Wait for process
+- `execl(path, ...)` - Execute program
+- `execv(path, argv)` - Execute with argument array
+
+### System Functions
+- `time(tvp)` - Get current time
+- `ctime(tvp)` - Format time as string
+- `getuid()` - Get user ID
+- `chdir(path)` - Change directory
+- `unlink(path)` - Delete file
+
+## Implementation Details
+
+### Memory Layout
+
+B uses a word-based memory model:
+- **Word Size**: 16 bits (PDP-11 architecture)
+- **Pointer Representation**: Word indices, not byte addresses
+- **Array Storage**: Contiguous word storage
+- **String Storage**: Word arrays with `*e` termination
+
+### Arithmetic Semantics
+
+B arithmetic wraps at 16-bit boundaries:
 ```b
-if (error_check()) {
-    cleanup();
-    return -1;
-}
-// continue with normal processing
+auto x = 65535;
+x =+ 1;        // x becomes 0 (wraparound)
+x =- 1;        // x becomes 65535 (underflow)
 ```
+
+### Scope Rules
+
+- **Global Scope**: External variables and functions
+- **Function Scope**: Parameters and auto variables
+- **Block Scope**: Variables declared within blocks
+- **No Variable Shadowing**: B allows variable redeclaration
 
 ### Error Handling
 
-**Simple Error Handling:**
-```b
-if (operation_failed) {
-    error_code = -1;
-    goto cleanup;
-}
+B has limited runtime error checking:
+- **No Bounds Checking**: Array access can overflow
+- **No Null Pointer Checks**: Dereferencing invalid pointers crashes
+- **Limited Type Safety**: All operations are valid on word values
 
-cleanup:
-    free_resources();
-    return error_code;
-```
+## Historical Context
 
-**Nested Error Handling:**
-```b
-auto result = do_operation1();
-if (result < 0) goto error;
+### Development Timeline
+- **1971**: B development begins at Bell Labs
+- **1969**: B development begins
+- **1972**: B runs on Unix v1, PDP-11
+- **1973**: B used for Unix v4 development
+- **1974-1975**: B evolves toward C
+- **1978**: C supersedes B as primary development language
 
-result = do_operation2();
-if (result < 0) goto error;
+### Key Innovations
+- **Single Data Type**: Simplified compiler implementation
+- **Word Addressing**: Efficient for PDP-11 architecture
+- **Compact Syntax**: Influenced C's design decisions
+- **Runtime Library**: Comprehensive system interface
 
-// success path
-return 0;
-
-error:
-    undo_operation1();
-    return result;
-```
-
----
-
-## Implementation Notes
-
-### Compilation Strategy
-
-**If Statements:**
-- Direct compilation to C if-else
-- Condition expressions evaluated as integers
-- Short-circuit evaluation not guaranteed
-
-**While Loops:**
-- Direct mapping to C while loops
-- Loop depth tracking for semantic analysis
-- No continue/break transformations needed
-
-**Switch Statements:**
-- Complex transformation to C for loops with goto
-- Case label management with unique identifiers
-- Fall-through preservation
-
-### Semantic Analysis
-
-**Scope Rules:**
-- Labels have function scope
-- Goto targets must exist in same function
-- Forward jumps to labels are allowed
-
-**Control Flow Validation:**
-- Switch statements must be within functions
-- Labels must be unique within functions
-- Goto targets must be valid labels
-
-### Runtime Behavior
-
-**Condition Evaluation:**
-```b
-// All of these are false (zero):
-if (0) { /* not executed */ }
-if ('\0') { /* not executed */ }
-
-// All of these are true (non-zero):
-if (1) { /* executed */ }
-if (-1) { /* executed */ }
-if ('A') { /* executed */ }
-```
-
-**Loop Termination:**
-- Loops terminate when condition evaluates to zero
-- No implicit loop variable management
-- Manual increment/decrement required
-
----
-
-## Differences from C
-
-| Feature | B | C |
-|---------|---|----|
-| Boolean Type | No (integer conditions) | `_Bool` type |
-| Break/Continue | No | Yes |
-| Default Case | No | Yes |
-| Fall-through | Always | Until break |
-| Short-circuit &&/|| | No | Yes |
-| Switch Scope | Function | Block |
-
----
+### Evolution to C
+B directly influenced C's development:
+- **Type System**: C added types to B's typeless design
+- **Syntax**: Many B constructs carried over to C
+- **Libraries**: B's runtime functions became C standard library
+- **Philosophy**: B's simplicity influenced C's design principles
 
 ## Examples
 
-### Complete Programs
-
-**Number Classification:**
+### Hello World
 ```b
 main() {
-    auto n = 42;
-
-    if (n < 0) {
-        printf("negative*n");
-    } else {
-        if (n == 0) {
-            printf("zero*n");
-        } else {
-            printf("positive*n");
-        }
-    }
+    printf("hello world*n");
 }
 ```
 
-**Simple Calculator:**
+### Factorial Function
 ```b
-main() {
-    auto op = '+';
-    auto a = 10;
-    auto b = 5;
-    auto result;
-
-    switch (op) {
-    case '+':
-        result = a + b;
-        goto compute_done;
-    case '-':
-        result = a - b;
-        goto compute_done;
-    case '*':
-        result = a * b;
-        goto compute_done;
-    case '/':
-        if (b == 0) {
-            printf("division by zero*n");
-            return 1;
-        }
-        result = a / b;
-        goto compute_done;
+fact(n) {
+    auto result = 1;
+    while (n > 1) {
+        result =* n;
+        n =- 1;
     }
+    return result;
+}
 
-compute_done:
-    printf("result: %d*n", result);
+main() {
+    print(fact(5));  // Prints 120
 }
 ```
 
-**Text Processing Loop:**
+### Character Processing
 ```b
 main() {
     auto c;
-    auto count = 0;
-
     while ((c = getchar()) != '*e') {
-        if (c == ' ') {
-            count =+ 1;
-        } else {
-            if (count > 0) {
-                putchar(' ');
-                count = 0;
-            }
-            putchar(c);
+        if (c >= 'a' && c <= 'z') {
+            c =+ ('A' - 'a');  // Convert to uppercase
         }
+        putchar(c);
     }
 }
 ```
 
----
-
-## Best Practices
-
-### Control Structure Guidelines
-
-**Use Meaningful Conditions:**
+### Array Usage
 ```b
-// Good: clear intent
-if (error_code != 0) {
-    handle_error();
-}
+main() {
+    auto arr[10];
+    auto i = 0;
 
-// Avoid: confusing
-if (!(!error_code)) {
-    handle_error();
+    while (i < 10) {
+        arr[i] = i * i;
+        i =+ 1;
+    }
+
+    i = 0;
+    while (i < 10) {
+        print(arr[i]);
+        putchar(' ');
+        i =+ 1;
+    }
+    putchar('*n');
 }
 ```
-
-**Limit Switch Complexity:**
-```b
-// Prefer simple switches
-switch (command) {
-case CMD_READ:
-    read_data();
-    goto done;
-case CMD_WRITE:
-    write_data();
-    goto done;
-}
-done:
-```
-
-**Use Goto Sparingly:**
-- Reserve goto for error handling and state machines
-- Avoid spaghetti code with excessive gotos
-- Prefer structured control flow when possible
-
-### Performance Considerations
-
-**Condition Evaluation:**
-- Simple integer comparisons are fastest
-- Complex expressions in conditions may impact performance
-- Function calls in conditions should be avoided when possible
-
-**Switch Optimization:**
-- Compiler generates efficient dispatch tables
-- Case order doesn't affect performance
-- Consider if-else chains for small case sets
-
----
 
 ## References
 
-- [B Reference Manual - Control Flow](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
-- [B Tutorial - Program Structure](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.pdf)
+### Primary Sources
+- [B Reference Manual - Bell Labs](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
+- [B Tutorial - Bell Labs](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.pdf)
+- [Unix Programmer's Manual v1](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/man71.pdf)
+
+### Historical Documentation
 - [Users' Reference to B (1972)](https://www.bell-labs.com/usr/dmr/www/kbman.html)
+- [B on Honeywell Systems (1973)](https://www.bell-labs.com/usr/dmr/www/cstr8.pdf)
+- [Unix Heritage Society Archives](https://www.tuhs.org/)
 
 ---
 
 ## See Also
 
-- [B Programming Language Reference](B_LANGUAGE.md)
-- [Data Types & Literals](WIKI_DATA_TYPES.md)
-- [Functions](B_LANGUAGE.md#functions)
-- [Arrays & Pointers](B_LANGUAGE.md#arrays-and-pointers)
+- [BCC Compiler Reference](../README.md)
+- [B Programming Language Wiki](../WIKI_HOME.md)
+- [Data Types & Literals](../WIKI_DATA_TYPES.md)
+- [Examples](../WIKI_EXAMPLES.md)
+- [File I/O](../WIKI_FILE_IO.md)
+- [System Calls](../WIKI_SYSTEM_CALLS.md)
