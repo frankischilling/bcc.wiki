@@ -2,6 +2,17 @@
 
 B provides comprehensive input/output capabilities through its runtime library, supporting character I/O, formatted output, file operations, and buffered I/O. This page covers all aspects of I/O in the B programming language.
 
+> The behavior here follows Sections 27–28 of Dennis Ritchie's original B tutorial ([btut](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.html)), which describes the core I/O model: character I/O (`getchar`/`putchar`), string I/O (`getstr`/`putstr`), formatted output (`printf`), file redirection (`openr`/`openw`), unit variables (`rd.unit`/`wr.unit`), `flush` for prompts, and `reread` for command-line input.
+
+## I/O Essentials (quick map)
+- `getchar` / `putchar`: read/write one character on the current input/output unit (`*e` on EOF from files or terminal).
+- `getstr` / `putstr`: line/string I/O built on `getchar`/`putchar` (`*n` replaced by `*e` on input).
+- `printf`: formatted output (Section 27); implemented via `putchar`.
+- `openr(unit, name)` / `openw(unit, name)`: bind `rd.unit` / `wr.unit` to a file and redirect subsequent `getchar`/`putchar`.
+- `rd.unit` / `wr.unit`: external variables holding the active units (defaults `0` input, `-1` output).
+- `flush()`: force current output unit to write without adding a newline (useful for prompts).
+- `reread()`: before the first read, makes `getchar`/`getstr` return the program’s command line.
+
 ---
 
 ## Character I/O
