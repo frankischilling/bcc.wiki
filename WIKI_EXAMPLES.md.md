@@ -547,6 +547,59 @@ main() {
 }
 ```
 
+#### rule110.b (Rule 110 Cellular Automaton)
+```b
+// -*- mode: simpc -*-
+
+word_size;
+
+display(base, n) {
+    extrn printf;
+    auto i;
+
+    i  = 0;
+    while (i < n) {
+        if (base[i]) printf("#"); else printf(".");
+        i  += 1;
+    }
+    printf("\n");
+}
+
+next(base, n) {
+    auto i, state;
+
+    state = base[0] | base[1] << 1;
+    i  = 2;
+    while (i < n) {
+        state <<= 1;
+        state  |= base[i];
+        state  &= 7;
+        base[i - 1] = (110>>state)&1;
+        i += 1;
+    }
+}
+
+main() {
+    extrn malloc, memset;
+    auto base, n;
+
+    word_size = &0[1]; /* trick to obtain the word size */
+    n    = 100;
+    base = malloc(word_size*n);
+    memset(base, 0, word_size*n);
+    base[n - 2] = 1;
+
+    display(base, n);
+    auto i;
+    i = 0;
+    while (i < n - 3) {
+        next(base, n);
+        display(base, n);
+        i += 1;
+    }
+}
+```
+
 
 ```b
 /* Drive TSS SYSTEM? by writing to output unit -1 */
@@ -1291,7 +1344,7 @@ safe_read_file(filename, buffer, max_size) {
 
 ---
 
-## Brainfuck Interpreter (REPL)
+## Brainfuck Interpreter (REPL) - credit @ luxluth 
 
 Demonstrates byte-addressed pointers, interactive I/O, and simple control flow by interpreting Brainfuck code.
 
@@ -1442,6 +1495,777 @@ main() {
     printf("sum = %d*n", sum);
 }
 ```
+
+---
+
+## Ncurses Graphics
+
+Demonstrates creating interactive terminal graphics using ncurses. This example shows how B can interface with C libraries for advanced functionality.
+
+### B Source Code
+```b
+// Simple ncurses demo - draws a moving character
+main() {
+    extrn initscr, noecho, cbreak, curs_set, timeout, keypad, stdscr;
+    extrn endwin, echo, getch, mvaddch, refresh, clear;
+
+    // Initialize ncurses
+    initscr();
+    noecho();
+    cbreak();
+    curs_set(0);
+    timeout(100);
+    keypad(stdscr, 1);
+
+    auto x, y, dx, dy;
+    x = 10; y = 5;
+    dx = 1; dy = 1;
+
+    auto ch;
+    while ((ch = getch()) != 'q') {
+        clear();
+
+        // Draw border
+        auto i;
+        for (i = 0; i < 80; i++) {
+            mvaddch(0, i, '#');
+            mvaddch(24, i, '#');
+        }
+        for (i = 0; i < 25; i++) {
+            mvaddch(i, 0, '#');
+            mvaddch(i, 79, '#');
+        }
+
+        // Draw moving character
+        mvaddch(y, x, '@');
+
+        // Update position
+        x = x + dx;
+        y = y + dy;
+
+        // Bounce off walls
+        if (x <= 1 | x >= 78) dx = 0 - dx;
+        if (y <= 1 | y >= 23) dy = 0 - dy;
+
+        refresh();
+    }
+
+    // Cleanup
+    endwin();
+    echo();
+    curs_set(1);
+}
+```
+
+### Key Concepts
+- **External Library Integration**: Using ncurses functions via `extrn` declarations
+- **Terminal Graphics**: Direct screen manipulation for interactive programs
+- **Event Loop**: Real-time input handling and animation
+- **Resource Management**: Proper initialization and cleanup of ncurses
+
+### Compilation
+```bash
+$ ./bcc ncurses_demo.b -o demo -l ncurses
+$ ./demo  # Press 'q' to quit
+```
+
+### Notes
+- Requires ncurses development libraries to be installed
+- Demonstrates B's ability to interface with complex C libraries
+- Shows real-time interactive programming capabilities
+
+---
+
+## Langton's Ant
+
+Langton's Ant is a cellular automaton on a grid where an "ant" moves and changes the grid according to simple rules, creating complex emergent patterns. This demonstrates toroidal (wrap-around) grids, state machines, and algorithmic pattern generation.
+
+### B Source Code
+```b
+/* https://en.wikipedia.org/wiki/Langton%27s_ant */
+width;
+height;
+board;
+x;
+y;
+r;
+
+mod(n, b) return ((n%b + b)%b);
+
+get(b, xn, yn) {
+	xn = mod(xn, width);
+	yn = mod(yn, height);
+	return (b[xn+yn*width]);
+}
+set(b, xn, yn, v) {
+	xn = mod(xn, width);
+	yn = mod(yn, height);
+	b[xn+yn*width] = v;
+}
+
+print() {
+	extrn printf;
+	auto xn, yn;
+
+	xn = 0; while (xn <= width) {
+		printf("##");
+		xn += 1;
+	}
+	printf("\n");
+
+	yn = 0; while (yn < height) {
+		printf("#");
+		xn = 0; while (xn < width) {
+			if ((xn == mod(x, width)) & (yn == mod(y, height))) {
+				printf("▒▒");
+			} else {
+				if (get(board, xn,yn)) {
+					printf("██");
+				} else {
+					printf("  ");
+				}
+			}
+			xn += 1;
+		}
+		printf("#\n");
+		yn += 1;
+	}
+
+	xn = 0; while (xn <= width) {
+		printf("##");
+		xn += 1;
+	}
+	printf("\n");
+}
+
+step() {
+	extrn printf;
+	auto c;
+	c = get(board, x, y);
+	if (c) r++; else r--;
+	set(board, x, y, !c);
+	switch mod(r, 4) {
+	case 0: y++; goto out;
+	case 1: x++; goto out;
+	case 2: y--; goto out;
+	case 3: x--; goto out;
+	}
+out:
+}
+
+main() {
+	extrn malloc, memset, printf, usleep;
+	auto size;
+	width  = 25;
+	height = 15;
+	size = width*height*(&0[1]);
+
+	board = malloc(size);
+	memset(board, 0, size);
+
+	r = 0;
+	x = 15;
+	y = 7;
+
+	while (1) {
+		print();
+		step();
+		printf("%c[%dA", 27, height+2);
+		usleep(50000);
+	}
+}
+```
+
+### Key Concepts
+- **Toroidal Grid**: Wrap-around boundaries using modular arithmetic
+- **State Machine**: Ant direction controlled by rotation counter
+- **Emergent Complexity**: Simple rules create highway patterns
+- **Real-time Visualization**: Animated terminal display with ant position
+
+### Compilation and Running
+```bash
+$ ./bcc langton.b -o langton
+$ ./langton  # Watch the ant create highways - use Ctrl+C to exit
+```
+
+### Explanation
+Langton's Ant starts at the center of a grid. When on a white square, it turns right, flips the square to black, and moves forward. When on a black square, it turns left, flips to white, and moves forward. After about 10,000 steps, it enters a "highway" pattern where it builds a straight road and moves perpetually.
+
+The ant's position is shown as `▒▒`, black squares as `██`, and white squares as spaces.
+
+---
+
+## Conway's Game of Life
+
+A complete implementation of Conway's Game of Life - a cellular automaton simulation. This demonstrates complex algorithms, dynamic memory allocation, and real-time graphics using ANSI escape sequences.
+
+**Note**: There's also an ncurses-based version that provides interactive controls and better graphics. See the examples/gol.b file for the ncurses implementation.
+
+### B Source Code
+```b
+width;
+height;
+W;
+board1;
+board2;
+board;
+next;
+
+mod(n, b) return ((n%b + b)%b);
+
+get(b, x, y) {
+	x = mod(x, width);
+	y = mod(y, height);
+	return (b[x+y*width]);
+}
+set(b, x, y, v) {
+	x = mod(x, width);
+	y = mod(y, height);
+	b[x+y*width] = v;
+}
+
+count_neighbours(b, x, y) {
+	auto count; count = 0;
+	auto dy; dy = -1; while (dy <= 1) {
+		auto dx; dx = -1; while (dx <= 1) {
+			if (dx != 0 | dy != 0) count += get(b, x+dx, y+dy);
+			dx += 1;
+		}
+		dy += 1;
+	}
+	return (count);
+}
+
+print() {
+	extrn printf;
+	auto x, y;
+
+	x = 0; while (x <= width) {
+		printf("##");
+		x += 1;
+	}
+	printf("\n");
+
+	y = 0; while (y < height) {
+		printf("#");
+		x = 0; while (x < width) {
+			printf(get(*board, x,y) ? "██" : "  ");
+			x += 1;
+		}
+		printf("#\n");
+		y += 1;
+	}
+
+	x = 0; while (x <= width) {
+		printf("##");
+		x += 1;
+	}
+	printf("\n");
+}
+
+step() {
+	extrn printf;
+	auto y; y = 0; while (y < height) {
+		auto x; x = 0; while (x < width) {
+			auto a, n, r;
+			n = count_neighbours(*board, x, y);
+			a = get(*board, x,y);
+			r = a ? n == 2 | n == 3 : n==3;
+			set(*next, x, y, r);
+			x += 1;
+		}
+		y += 1;
+	}
+
+	auto tmp;
+	tmp = board;
+	board = next;
+	next = tmp;
+}
+
+main() {
+	extrn malloc, memset, printf, usleep;
+	auto size;
+	width  = 25;
+	height = 15;
+	size = width*height*(&0[1]);
+
+	board1 = malloc(size);
+	board2 = malloc(size);
+	memset(board1, 0, size);
+	memset(board2,  0, size);
+	board = &board1;
+	next = &board2;
+
+	// Initialize with some patterns
+	set(*board, 3, 2, 1);
+	set(*board, 4, 3, 1);
+	set(*board, 2, 4, 1);
+	set(*board, 3, 4, 1);
+	set(*board, 4, 4, 1);
+
+	while (1) {
+		print();
+		step();
+		printf("%c[%dA", 27, height+2);
+		usleep(150000);
+	}
+}
+```
+
+### Key Concepts
+- **Dynamic Memory Allocation**: `malloc()` and pointer arithmetic for game boards
+- **Modular Arithmetic**: Toroidal (wrap-around) grid boundaries
+- **Algorithm Implementation**: Complex neighbor counting and state transition rules
+- **Real-time Animation**: ANSI escape sequences for screen updates
+- **Pointer Manipulation**: Double buffering with board swapping
+
+### Compilation and Running
+```bash
+$ ./bcc gol.b -o gol
+$ ./gol  # Runs the simulation - use Ctrl+C to exit
+```
+
+### Ncurses Version with Interactive Controls
+For a more advanced version with ncurses graphics, mouse support, and interactive controls:
+
+```bash
+$ cd /home/frank/bcc && ./bcc examples/gol.b -o gol -l ncurses -l panel
+$ ./gol  # Interactive simulation with keyboard/mouse controls
+```
+
+The ncurses version provides:
+- Interactive pause/play controls (`s` key)
+- Speed adjustment (`i`/`k` keys)
+- Mouse clicking to toggle cells
+- Information panel showing current state
+- Better graphics with proper terminal handling
+
+### Explanation
+This implements Conway's Game of Life with:
+- 25x15 toroidal grid
+- Double buffering for smooth animation
+- ANSI escape sequences to redraw the screen
+- Glider pattern initialization
+- 150ms delay between generations
+
+The simulation shows how simple rules can create complex emergent behavior!
+
+---
+
+## Rule 110 Cellular Automaton
+
+Rule 110 is a one-dimensional cellular automaton that exhibits complex behavior from simple rules. Each cell is either 0 or 1, and the next generation is determined by the current cell and its two neighbors according to Rule 110's lookup table. This automaton is Turing-complete and can simulate any computation.
+
+### B Source Code
+```b
+// -*- mode: simpc -*-
+
+word_size;
+
+display(base, n) {
+    extrn printf;
+    auto i;
+
+    i  = 0;
+    while (i < n) {
+        if (base[i]) printf("#"); else printf(".");
+        i  += 1;
+    }
+    printf("\n");
+}
+
+next(base, n) {
+    auto i, state;
+
+    state = base[0] | base[1] << 1;
+    i  = 2;
+    while (i < n) {
+        state <<= 1;
+        state  |= base[i];
+        state  &= 7;
+        base[i - 1] = (110>>state)&1;
+        i += 1;
+    }
+}
+
+main() {
+    extrn malloc, memset;
+    auto base, n;
+
+    word_size = &0[1]; /* trick to obtain the word size */
+    n    = 100;
+    base = malloc(word_size*n);
+    memset(base, 0, word_size*n);
+    base[n - 2] = 1;
+
+    display(base, n);
+    auto i;
+    i = 0;
+    while (i < n - 3) {
+        next(base, n);
+        display(base, n);
+        i += 1;
+    }
+}
+```
+
+### Key Concepts
+- **Cellular Automata**: Rule-based evolution of discrete states
+- **Bit Manipulation**: Efficient state transitions using bitwise operations
+- **Lookup Tables**: Rule 110 encoded as a bit pattern `(110>>state)&1`
+- **Dynamic Memory**: Runtime allocation with `malloc` and initialization with `memset`
+- **Word Size Detection**: Using `&0[1]` to get the size of a word at runtime
+
+### Compilation and Running
+```bash
+./bcc examples/rule110.b -o rule110
+./rule110
+```
+
+### Explanation
+This program simulates Rule 110 with a 100-cell grid, starting with a single "1" cell near the right edge. Each generation evolves according to Rule 110:
+
+| Current Pattern | 111 | 110 | 101 | 100 | 011 | 010 | 001 | 000 |
+|-----------------|-----|-----|-----|-----|-----|-----|-----|-----|
+| Next State      | 0   | 1   | 1   | 0   | 1   | 1   | 1   | 0   |
+
+The automaton displays complex, seemingly random patterns that are actually deterministic and can perform universal computation!
+
+---
+
+## Command Line Arguments
+
+Demonstrates accessing command line arguments in B programs using main function parameters.
+
+### B Source Code
+```b
+main(argc, argv) {
+    extrn printf;
+
+    auto first, i;
+    first = 1;
+    i = 1;
+    while (i < argc) {
+        if (!first) printf(" ");
+        printf("%s", argv[i++]);
+        first = 0;
+    }
+    printf("\n");
+}
+```
+
+### Key Concepts
+- **Main Function Parameters**: `main(argc, argv)` receives command line arguments
+- **Argument Count**: `argc` contains the number of arguments
+- **Argument Array**: `argv` is a pointer to the argument strings array
+- **Array Indexing**: `argv[i]` accesses individual arguments
+- **Library Functions**: `printf()` for formatted output
+
+### Generated C Code
+```c
+static word b_printf(word fmt, ...);
+
+word __b_user_main(word argc, word argv)
+{
+  word first = 0;
+  word i = 0;
+  (first = (word)1);
+  (i = (word)1);
+  while ((i < argc))
+  {
+    if ((!first))
+    {
+      b_printf((word)" ");
+    }
+    b_printf((word)"%s", B_INDEX(argv, i));
+    i = (word)((uword)i + (uword)((word)1));
+    (first = (word)0);
+  }
+  b_printf((word)"\n");
+  return 0;
+}
+
+int main(int argc, char **argv){
+    __b_setargs(argc, argv);
+    __b_init();
+    return (int)__b_user_main((word)argc, B_PTR(__b_argvb));
+}
+```
+
+### Running the Program
+```bash
+$ ./bcc args.b -o args
+$ ./args hello world
+hello world
+$ ./args one two three
+one two three
+```
+
+### Explanation
+The program iterates through command line arguments starting from index 1 (skipping the program name), printing each argument separated by spaces. The `first` flag ensures no leading space is printed.
+
+---
+
+## Duff's Device
+
+Demonstrates the famous Duff's device optimization technique using switch statement fallthrough to unroll loops. This example shows advanced control flow with case statements inside loops.
+
+### B Source Code
+```b
+// https://en.wikipedia.org/wiki/Duff%27s_device
+duffs_device(s) {
+    extrn putchar;
+    auto n, count, i;
+    count = 0;
+    // Count characters in B string (terminated by *e = 004)
+    while (char(s, count) != 004) count =+ 1;
+    n = (count + 7) / 8;
+    i = 0;  // character index
+    switch count%8 {
+    case 0: while(1) { putchar(char(s, i++));
+    case 7:            putchar(char(s, i++));
+    case 6:            putchar(char(s, i++));
+    case 5:            putchar(char(s, i++));
+    case 4:            putchar(char(s, i++));
+    case 3:            putchar(char(s, i++));
+    case 2:            putchar(char(s, i++));
+    case 1:            putchar(char(s, i++));
+                       putchar('|');
+                       putchar('\n');
+                       if (--n <= 0) return;
+            }
+    }
+}
+
+main() {
+    duffs_device("The quick brown fox jumps over the lazy dog.");
+}
+```
+
+### Key Concepts
+- **Switch Statement Fallthrough**: Case statements fall through to subsequent cases without `break`
+- **Loop Unrolling**: Duff's device unrolls loops by 8 iterations for efficiency
+- **Case Labels in Loops**: Advanced control flow with case statements inside while loops
+- **String Processing**: Manual character-by-character string processing using `char()` function
+- **Optimization Technique**: Demonstrates a classic compiler optimization pattern
+
+### Generated C Code
+```c
+static word duffs_device(word s)
+{
+  word n = 0;
+  word count = 0;
+  word i = 0;
+  while (b_char(s, count) != (word)4) {
+    count = (word)((uword)count + (uword)((word)1));
+  }
+  n = (word)((uword)((uword)count + (uword)((word)7)) / (uword)((word)8));
+  for(;;) {
+    word __sw = (word)((uword)count % (uword)((word)8));
+    goto __bsw1_dispatch;
+    {
+      __bsw1_case0:
+        ;
+      while (((word)1))
+      {
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case7:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case6:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case5:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case4:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case3:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case2:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        __bsw1_case1:
+          ;
+        b_putchar(b_char(s, i));
+        i = (word)((uword)i + (uword)((word)1));
+        b_putchar(((word)124));
+        b_putchar(((word)10));
+        if ((--(n) <= ((word)0)))
+          return;
+      }
+    }
+    goto __bsw1_end;
+    __bsw1_dispatch:
+      if (__sw == (word)0) goto __bsw1_case0;
+      if (__sw == (word)7) goto __bsw1_case1;
+      if (__sw == (word)6) goto __bsw1_case2;
+      if (__sw == (word)5) goto __bsw1_case3;
+      if (__sw == (word)4) goto __bsw1_case4;
+      if (__sw == (word)3) goto __bsw1_case5;
+      if (__sw == (word)2) goto __bsw1_case6;
+      if (__sw == (word)1) goto __bsw1_case7;
+    __bsw1_end:
+      break;
+  }
+  return duffs_device(B_PTR(__b_str0));
+}
+```
+
+### Running the Program
+```bash
+$ ./bcc duffs_device.b -o duffs_device
+$ ./duffs_device
+The |
+quick br|
+own fox |
+jumps ov|
+er the l|
+azy dog.|
+```
+
+### Explanation
+Duff's device uses a switch statement to determine how many iterations to unroll in the first pass, then uses fallthrough to handle the remaining iterations in chunks. The string "The quick brown fox jumps over the lazy dog." (44 characters) is processed 6 times in 8-character chunks, with each chunk followed by "|" and newline. Since 44 % 8 = 4, it starts at case 4 and processes 4+4=8 characters per iteration.
+
+---
+
+## External Library Integration
+
+**New Feature**: B programs can now use any C library through the `-l` and `-X` compiler flags. This enables integration with modern libraries like raylib, SDL, ncurses, or any custom C library.
+
+### Raylib Graphics Example
+```b
+// raylib_demo.b - Bouncing rectangles animation
+W;
+
+OBJ_X; OBJ_Y; OBJ_DX; OBJ_DY; OBJ_C; SIZE_OF_OBJ;
+OBJS_COUNT;
+OBJS;
+
+COLORS_COUNT 6;
+OBJ_COLORS [6]
+    // B originally does not support hex literals actually.
+    0xFF1818FF,
+    0xFF18FF18,
+    0xFFFF1818,
+    0xFFFFFF18,
+    0xFFFF18FF,
+    0xFF18FFFF;
+
+update_obj(obj) {
+    auto nx, ny;
+
+    nx = obj[OBJ_X] + obj[OBJ_DX];
+    if (nx < 0 | nx + 100 >= GetScreenWidth()) {
+        obj[OBJ_DX] = -obj[OBJ_DX];
+        obj[OBJ_C] += 1;
+        obj[OBJ_C] %= COLORS_COUNT;
+    } else {
+        obj[OBJ_X] = nx;
+    }
+
+    ny = obj[OBJ_Y] + obj[OBJ_DY];
+    if (ny < 0 | ny + 100 >= GetScreenHeight()) {
+        obj[OBJ_DY] = -obj[OBJ_DY];
+        obj[OBJ_C] += 1;
+        obj[OBJ_C] %= COLORS_COUNT;
+    } else {
+        obj[OBJ_Y] = ny;
+    }
+}
+
+draw_obj(obj) DrawRectangle(obj[OBJ_X], obj[OBJ_Y], 100, 100, OBJ_COLORS[obj[OBJ_C]]);
+
+main() {
+    W = &0[1];
+
+    auto i;
+    i = 0;
+    OBJ_X       = i++;
+    OBJ_Y       = i++;
+    OBJ_DX      = i++;
+    OBJ_DY      = i++;
+    OBJ_C       = i++;
+    SIZE_OF_OBJ = i++;
+
+    OBJS_COUNT = 10;
+    OBJS = malloc(W*SIZE_OF_OBJ*OBJS_COUNT);
+    i = 0; while (i < OBJS_COUNT) {
+        OBJS[i*SIZE_OF_OBJ + OBJ_X]  = rand()%500;
+        OBJS[i*SIZE_OF_OBJ + OBJ_Y]  = rand()%500;
+        OBJS[i*SIZE_OF_OBJ + OBJ_DX] = rand()%10;
+        OBJS[i*SIZE_OF_OBJ + OBJ_DY] = rand()%10;
+        OBJS[i*SIZE_OF_OBJ + OBJ_C]  = rand()%COLORS_COUNT;
+        ++i;
+    }
+
+    auto paused;
+    paused = 0;
+
+    InitWindow(800, 600, "Hello, from B");
+    SetTargetFPS(60);
+    while (!WindowShouldClose()) {
+        if (IsKeyPressed(32)) {
+            paused = !paused;
+        }
+
+        if (!paused) {
+            i = 0; while (i < OBJS_COUNT) {
+                update_obj(&OBJS[(i++)*SIZE_OF_OBJ]);
+            }
+        }
+
+        BeginDrawing();
+        ClearBackground(0xFF181818);
+        i = 0; while (i < OBJS_COUNT) {
+            draw_obj(&OBJS[(i++)*SIZE_OF_OBJ]);
+        }
+        EndDrawing();
+    }
+}
+```
+
+### Compilation with External Libraries
+```bash
+# Compile with raylib (using pkg-config)
+pkg-config --libs --cflags raylib
+./bcc raylib_demo.b -o demo -l raylib
+
+# Multiple libraries
+./bcc program.b -o program -l ncurses -l panel -l m
+
+# Custom includes and defines
+./bcc program.b -o program -X -I/usr/local/include -X -DVERSION=1.2 -l customlib
+
+# Optimization flags
+./bcc optimized.b -o optimized -X -O3 -X -march=native -l graphics_lib
+
+# Legacy method (still supported)
+./bcc program.b -o program -X -lraylib -X -lm
+```
+
+### Key Features
+- **`-l LIB`**: Links with C library LIB
+- **`-X FLAG`**: Passes any flag directly to GCC
+- **Full C Compatibility**: Use any installed C library
+- **Custom Build Options**: Include paths, defines, optimization flags
+
+### Popular Libraries
+- **Graphics**: raylib, SDL2, OpenGL
+- **Audio**: PortAudio, OpenAL
+- **Networking**: libcurl, sockets
+- **Math**: BLAS, LAPACK
+- **Databases**: SQLite, PostgreSQL client
 
 ---
 
