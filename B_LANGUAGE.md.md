@@ -1,25 +1,54 @@
 # B Programming Language Reference
 
-This document provides comprehensive documentation for the B programming language, as implemented by Ken Thompson in 1969 for early Unix development on the PDP-11.
+This document provides documentation for B programming language dialects. The **baseline dialect** implemented in `pdp11/bcc.c` is **Thompson B PDP-11 1972** as documented in kbman/btut.
 
-## Overview
+## Dialect Definitions
 
-B is a simple, typeless programming language developed by Ken Thompson at Bell Labs as the predecessor to C. B was designed for systems programming on early Unix systems and influenced the development of C.
+### THOMPSON_B_PDP11_1972 - CURRENT TARGET DIALECT
+**Reference**: [Users' Reference to B (kbman)](https://www.bell-labs.com/usr/dmr/www/kbman.html), [B Tutorial (btut)](https://www.bell-labs.com/usr/dmr/www/btut.pdf)
 
-> "B was a programming language I designed in 1972 for the nascent Unix operating system... It was a stripped-down version of BCPL with no types at all." - Ken Thompson
+**Core Model**:
+- **Typeless word language**: PDP-11 word = 16 bits
+- **Arrays are word vectors**: pointers/indexing are word-based
+- **Strings terminated by *e**: EOT (ASCII 4), escape introducer is *
+- **Word arithmetic**: Operations wrap at 16-bit boundaries
 
-## Language Characteristics
+**Lexical**:
+- **Comments**: `/* ... */`
+- **Identifiers**: `[A-Za-z_][A-Za-z0-9_]*`
+- **Numbers**: decimal; leading 0 = octal
+- **Character constants**: `'...'` with `*n *t *e *0` etc.; packed into word(s)
+- **String constants**: `"..."` with `*` escapes, compiler ensures `*e` termination
 
-### Untyped Language
-- **Single Data Type**: All values are machine "words" (16-bit integers on PDP-11)
-- **No Type Declarations**: Variables hold integer values only
-- **Implicit Operations**: All operations work on word-sized integers
-- **Word Arithmetic**: Operations wrap at 16-bit boundaries
+**Declarations & Program Structure**:
+- **Auto locals**: `auto x;` and vectors `auto v[10];`
+- **External declarations**: `extrn x;` (usable inside functions as in btut examples)
+- **Function definitions**: `name(a,b){ ... }`
+- **External initializers**: `v[10] 'hi!', 1, 2, 3, 0777; s1 "hello";`
 
-### Memory Model
-- **Word-Addressed**: Pointers refer to word boundaries by default
-- **Character Packing**: Multi-character constants packed into single words
-- **String Termination**: Strings end with `*e` (EOT, ASCII 4) instead of null bytes
+**Statements**:
+- Expression statements
+- Blocks `{ ... }`
+- `if (...) ... [else ...]`
+- `while (...) ...`
+- `goto label;` and `label: statement;`
+- `switch (...) { case K: ... default: ... }`
+- `break` (at least for switch)
+
+**Expressions/Operators**:
+- **Unary**: `- ! * & ++ --`
+- **Binary**: `+ - * / % << >> & | < <= > >= == !=`
+- **Assignment**: `= =+ =- =* =/ =% =& =| =<< =>>`
+- **Conditional**: `?:`
+- **Logical**: `&` and `|` (no `&&` / `||`, no short-circuit promise)
+
+**Keywords**: `auto`, `extrn`, `if`, `else`, `while`, `goto`, `switch`, `case`, `default`, `break`, `return`
+
+### Extensions (Later Additions - NOT in Baseline)
+- **Relational Assignment Ops**: `=< => =<= =>= === =!=` (post-1972)
+- **Advanced Operators**: Beyond kbman/btut specification
+- **Additional Control Structures**: `for`, `do/while` etc.
+- **Types/Structs**: Added in later dialects
 
 ## Syntax and Features
 
