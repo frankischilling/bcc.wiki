@@ -1,13 +1,13 @@
 # Data Types & Literals
 
-B is a **typeless programming language** - all data is represented as machine "words" (16-bit integers on PDP-11 systems). This page covers B's data representation, literals, and value handling.
+B is a **typeless programming language** - all data is represented as machine "words". On the original PDP-11, words were 16-bit integers; modern implementations support configurable word sizes.
 
 ---
 
 ## Core Principle: Everything is a Word
 
 ```b
-// In B, everything is a 16-bit signed integer
+// In B, everything is a word (integer)
 auto x;
 x = 42;             // x holds the value 42
 
@@ -19,10 +19,51 @@ z = "hi";           // z holds address of string
 ```
 
 **Key Characteristics:**
-- **Single Data Type**: All values are 16-bit words
+- **Single Data Type**: All values are words
 - **No Type System**: No type declarations or type checking
 - **Implicit Operations**: All operations work on word-sized integers
-- **Word Arithmetic**: Operations wrap at 16-bit boundaries
+- **Configurable Word Size**: Use `--word` flag to select word semantics
+
+---
+
+## Word Size Modes
+
+The `bcc` compiler supports multiple word semantics via the `--word` flag:
+
+### `--word=host` (default)
+- Uses native host word size (typically 64-bit on modern systems)
+- No arithmetic wraparound
+- Best performance for new programs
+- Large constants like `5242880` work correctly
+
+### `--word=16`
+- Emulates PDP-11 16-bit word semantics
+- Arithmetic wraps at 16-bit boundaries (-32768 to 32767)
+- `32767 + 1` wraps to `-32768`
+- Bitwise operations mask to 16 bits
+- Use for historical B programs expecting PDP-11 behavior
+
+### `--word=32`
+- Emulates 32-bit word semantics
+- Arithmetic wraps at 32-bit boundaries
+- Useful for programs written for 32-bit systems
+
+**Example:**
+```bash
+# Modern 64-bit compilation (default)
+./bcc program.b -o prog
+
+# PDP-11 compatibility mode
+./bcc --word=16 program.b -o prog
+
+# 32-bit mode
+./bcc --word=32 program.b -o prog
+```
+
+**When to use which:**
+- **New programs**: Use `--word=host` (default)
+- **Porting PDP-11 B code**: Use `--word=16`
+- **Programs relying on overflow behavior**: Use appropriate `--word=N`
 
 ---
 
