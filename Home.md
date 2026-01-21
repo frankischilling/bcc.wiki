@@ -19,7 +19,8 @@ main() {
 ```
 
 ### Key Characteristics
-- **Single Data Type**: Everything is a machine "word" (16-bit integer)
+- **Single Data Type**: Everything is a machine "word"
+- **Configurable Word Size**: `--word=host` (64-bit), `--word=16` (PDP-11), `--word=32`
 - **Simple Syntax**: Minimalist design with powerful operators
 - **Systems Language**: Designed for Unix development
 - **Type-Free**: No type declarations or type checking
@@ -213,6 +214,6 @@ x => y;    // x = (x > y)
 
 **Ready to explore the B programming language?** Choose a topic above to get started!
 
-**Last Updated**: January 16, 2026
+**Last Updated**: January 21, 2026
 **Version**: B Language Specification (1969)
 **Maintained by**: BCC Project
