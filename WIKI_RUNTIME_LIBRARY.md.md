@@ -356,6 +356,9 @@ time(buffer) → 0
 
 // Format time for printing
 ctime(buffer) → formatted_string_pointer
+
+// Delay execution (microseconds)
+usleep(microseconds) → 0
 ```
 
 **Time Buffer Format:**
@@ -368,11 +371,21 @@ auto timebuf 2;
 time(timebuf);                    // Get current time
 auto time_str = ctime(timebuf);   // Format as string
 printf("current time: %s", time_str);
+
+// Animation delay
+usleep(30000);                    // Wait 30ms (30000 microseconds)
 ```
 
 ### Time Formatting
 
 `ctime()` produces strings in format: `"Oct 9 17:32:24\n"`
+
+### Delay Function
+
+`usleep(microseconds)` pauses execution for the specified number of microseconds. Useful for:
+- Animation timing (e.g., the spinning donut example)
+- Rate limiting
+- Polling with delays
 
 **Limitations:**
 - No year information (wraps every ~2 years)
@@ -397,6 +410,29 @@ B provides basic arithmetic operations as part of the language, but for advanced
 - Basic arithmetic: `+`, `-`, `*`, `/`, `%`
 - Bitwise operations: `&`, `|`, `^`, `<<`, `>>`
 - Comparison: `==`, `!=`, `<`, `<=`, `>`, `>=`
+
+### Compatibility Helpers
+
+```b
+// Sign-extend lower 16 bits to full word size
+sx64(value) → sign_extended_value
+```
+
+**Usage:**
+`sx64(x)` extracts the lower 16 bits of `x` and sign-extends them to the full word size. This is essential for porting 16-bit algorithms (like the spinning donut) to 64-bit hosts.
+
+**Examples:**
+```b
+sx64(32767);    // Returns 32767
+sx64(32768);    // Returns -32768 (sign bit set in 16-bit)
+sx64(-1);       // Returns -1
+sx64(65535);    // Returns -1 (0xFFFF sign-extended)
+```
+
+**Use Cases:**
+- Fixed-point arithmetic from 16-bit era code
+- Algorithms expecting 16-bit overflow behavior
+- Porting PDP-11 B programs to modern systems
 
 ---
 
