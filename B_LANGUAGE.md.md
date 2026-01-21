@@ -1,70 +1,58 @@
 # B Programming Language Reference
 
-This document provides documentation for B programming language dialects. The **baseline dialect** implemented in `pdp11/bcc.c` is **Thompson B PDP-11 1972** as documented in kbman/btut.
+This document provides comprehensive documentation for the B programming language as implemented by the **BCC compiler**. BCC targets the Thompson B dialect (PDP-11, 1972) while supporting modern host systems.
 
-## Dialect Definitions
+---
 
-### THOMPSON_B_PDP11_1972 - CURRENT TARGET DIALECT
-**Reference**: [Users' Reference to B (kbman)](https://www.bell-labs.com/usr/dmr/www/kbman.html), [B Tutorial (btut)](https://www.bell-labs.com/usr/dmr/www/btut.pdf)
+## Overview
 
-**Core Model**:
-- **Typeless word language**: PDP-11 word = 16 bits
-- **Arrays are word vectors**: pointers/indexing are word-based
-- **Strings terminated by *e**: EOT (ASCII 4), escape introducer is *
-- **Word arithmetic**: Operations wrap at 16-bit boundaries
+**B** is a simple, typeless programming language developed by Ken Thompson at Bell Labs as the predecessor to C. B was designed for systems programming on early Unix systems and influenced the development of C.
 
-**Lexical**:
-- **Comments**: `/* ... */`
-- **Identifiers**: `[A-Za-z_][A-Za-z0-9_]*`
-- **Numbers**: decimal; leading 0 = octal
-- **Character constants**: `'...'` with `*n *t *e *0` etc.; packed into word(s)
-- **String constants**: `"..."` with `*` escapes, compiler ensures `*e` termination
+**BCC** is a modern B compiler that transpiles B source code to C, then compiles with GCC. It faithfully implements historical B semantics while providing configurable word sizes and pointer modes for compatibility and portability.
 
-**Declarations & Program Structure**:
-- **Auto locals**: `auto x;` and vectors `auto v[10];`
-- **External declarations**: `extrn x;` (usable inside functions as in btut examples)
-- **Function definitions**: `name(a,b){ ... }`
-- **External initializers**: `v[10] 'hi!', 1, 2, 3, 0777; s1 "hello";`
+---
 
-**Statements**:
-- Expression statements
-- Blocks `{ ... }`
-- `if (...) ... [else ...]`
-- `while (...) ...`
-- `goto label;` and `label: statement;`
-- `switch (...) { case K: ... default: ... }`
-- `break` (at least for switch)
+## Language Characteristics
 
-**Expressions/Operators**:
-- **Unary**: `- ! * & ++ --`
-- **Binary**: `+ - * / % << >> & | < <= > >= == !=`
-- **Assignment**: `= =+ =- =* =/ =% =& =| =<< =>>`
-- **Conditional**: `?:`
-- **Logical**: `&` and `|` (no `&&` / `||`, no short-circuit promise)
+- **Untyped Language:** No built-in type system; all values are "words"
+- **No Type Declarations:** Variables always hold machine words (integers)
+- **Implicit Operations:** All operations act on word-sized values
+- **Configurable Word Size:** `--word=host` (default), `--word=16` (PDP-11), or `--word=32`
 
-**Keywords**: `auto`, `extrn`, `if`, `else`, `while`, `goto`, `switch`, `case`, `default`, `break`, `return`
+### Memory Model
 
-### Extensions (Later Additions - NOT in Baseline)
-- **Relational Assignment Ops**: `=< => =<= =>= === =!=` (post-1972)
-- **Advanced Operators**: Beyond kbman/btut specification
-- **Additional Control Structures**: `for`, `do/while` etc.
-- **Types/Structs**: Added in later dialects
+- **Word-Addressed (default):** Pointers refer to word boundaries, not bytes
+- **Byte-Addressed (`--byteptr`):** Standard byte-addressed pointers (modern C semantics)
+- **Character Packing:** Multi-character constants are packed into single words
+- **String Termination:** Strings use `*e` (EOT, ASCII 4) as terminator, not null bytes
+
+### Endianness
+
+In word-addressed mode, `char()` and `lchar()` use little-endian byte packing:
+- Byte 0 is stored at the least-significant position (LSB)
+- This matches PDP-11 conventions
+- Use `--byteptr` mode for maximum cross-platform portability
+
+---
 
 ## Syntax and Features
 
 ### Program Structure
 
-B programs consist of:
-- External variable declarations (`extrn`)
+A B program consists of:
+- External variable declarations (`extrn`) — **variables only, not functions**
 - Function definitions
-- Global auto declarations (for compatibility)
+- Global variable definitions
 
 ```b
-// External declarations
-extrn putchar, getchar;
+/* Block comments are supported */
+// C++ style line comments are also supported
 
-// Global variables
-auto global_var;
+// External variable declarations (for variables defined in other files)
+extrn shared_counter;
+
+// Global variable definition
+counter 0;
 
 // Function definition
 main() {
@@ -72,27 +60,49 @@ main() {
 }
 ```
 
+**Important:** The `extrn` keyword is only for variables. Functions are automatically visible across all source files in multi-file compilation.
+
+### Comments
+
+BCC supports two comment styles:
+
+```b
+/* Traditional block comments
+   can span multiple lines */
+
+// C++ style line comments (single line)
+```
+
 ### Variable Declarations
 
-**Auto Variables** (local scope):
+**Auto Variables (local scope):**
 ```b
 auto x;           // Single variable
 auto y, z;        // Multiple variables
-auto arr[10];     // Array with size
+auto x 42;        // Variable with initializer
+auto arr[10];     // Array (allocates 10 words)
 auto vec[5] 1,2,3,4,5;  // Array with initialization
 ```
 
-**External Variables** (global scope):
+**External Variables (cross-file references):**
 ```b
-extrn x;          // Declaration only
-x = 42;           // Definition with initialization
-x[10];            // Array declaration
-x[5] 1,2,3,4,5;   // Array with comma-separated initialization
+extrn x;          // Declaration only (variable defined in another file)
 ```
+
+**Global Variable Definitions:**
+```b
+x;                // Define global variable (initialized to 0)
+x 42;             // Define with initialization
+arr[10];          // Array definition
+arr[5] 1,2,3,4,5; // Array with initialization
+```
+
+---
 
 ### Functions
 
-Function definitions follow a simple syntax:
+Function definitions in B have a simple syntax:
+
 ```b
 function_name(parameter1, parameter2) {
     auto local_var;
@@ -100,12 +110,16 @@ function_name(parameter1, parameter2) {
     return expression;
 }
 ```
+**Function Calls:**
 
-**Function Calls**:
 ```b
 result = function_name(arg1, arg2);
 putchar('A');
 ```
+
+**Note:** Functions do not need `extrn` declarations. All functions are automatically visible across all source files.
+
+---
 
 ### Expressions
 
@@ -113,44 +127,57 @@ putchar('A');
 
 B's operator precedence (highest to lowest):
 
-1. **Primary**: `x`, `123`, `"string"`, `(expr)`, `func(args)`, `arr[index]`
-2. **Unary**: `-`, `!`, `*`, `&`, `++`, `--`
-3. **Multiplicative**: `*`, `/`, `%`
-4. **Additive**: `+`, `-`, `<<`, `>>`
-5. **Relational**: `<`, `<=`, `>`, `>=`
-6. **Equality**: `==`, `!=`
-7. **Bitwise AND**: `&`
-8. **Bitwise OR**: `|`
-9. **Assignment**: `=`, `=+`, `=-`, `=*`, `=/`, `=%`, `<<=`, `>>=`, `&=`, `|=`
+1. **Primary:** `x`, `123`, `"string"`, `(expr)`, `func(args)`, `arr[index]`
+2. **Unary:** `-`, `!`, `~`, `*`, `&`, `++`, `--`
+3. **Multiplicative:** `*`, `/`, `%`
+4. **Additive:** `+`, `-`
+5. **Shift:** `<<`, `>>`
+6. **Relational:** `<`, `<=`, `>`, `>=`
+7. **Equality:** `==`, `!=`
+8. **Bitwise AND:** `&`
+9. **Bitwise XOR:** `^`
+10. **Bitwise OR:** `|`
+11. **Ternary:** `? :`
+12. **Assignment:** `=`, `=+`, `=-`, `=*`, `=/`, `=%`, `=<<`, `=>>`, `=&`, `=|`
+
+---
 
 #### Assignment Operators
 
-B uses unique assignment operators where the operation is written after the `=`:
+B uses unique compound assignment operators where the operation is written **after** the `=` sign:
 
 ```b
-x =+ 5;    // x += 5;  (add 5 to x)
-x =- 3;    // x -= 3;  (subtract 3 from x)
-x =* 2;    // x *= 2;  (multiply x by 2)
-x =/ 4;    // x /= 4;  (divide x by 4)
-x =% 3;    // x %= 3;  (modulo x by 3)
+x =+ 5;    // Equivalent to C's: x += 5    (add 5 to x)
+x =- 3;    // Equivalent to C's: x -= 3    (subtract 3 from x)
+x =* 2;    // Equivalent to C's: x *= 2    (multiply x by 2)
+x =/ 4;    // Equivalent to C's: x /= 4    (divide x by 4)
+x =% 3;    // Equivalent to C's: x %= 3    (modulus by 3)
+x =& 0xFF; // Equivalent to C's: x &= 0xFF (bitwise AND)
+x =| 0x80; // Equivalent to C's: x |= 0x80 (bitwise OR)
+x =<< 2;   // Equivalent to C's: x <<= 2   (left shift)
+x =>> 1;   // Equivalent to C's: x >>= 1   (right shift)
 ```
 
-#### Relational Assignments
+---
 
-B supports relational assignment operators:
+#### Relational Assignment Operators
+
+B supports relational assignments:
 
 ```b
-x =< y;    // x = (x < y)
-x => y;    // x = (x > y)
+x =< y;    // x = (x <  y)
+x => y;    // x = (x >  y)
 x =<= y;   // x = (x <= y)
 x =>= y;   // x = (x >= y)
 x === y;   // x = (x == y)
 x =!= y;   // x = (x != y)
 ```
 
-### Control Structures
+---
 
-#### Conditional Statements
+## Control Structures
+
+### Conditional Statements
 
 ```b
 if (condition) {
@@ -164,26 +191,39 @@ if (condition) {
 }
 ```
 
-#### Loops
+### Loops
 
+**While Loop:**
 ```b
 while (condition) {
     // loop body
 }
 ```
 
-#### Switch Statements
-
+**Note:** B does not have a `for` loop. Use `while` instead:
 ```b
-switch (expression) {
-case constant1:
-    // statements
-case constant2:
-    // statements
+auto i 0;
+while (i < 10) {
+    // loop body
+    i =+ 1;
 }
 ```
 
-#### Goto and Labels
+### Switch Statements
+
+Switch statements have **fall-through** behavior by default (no `break` statement in B):
+
+```b
+switch (expression) {
+case 1:
+    // statements for case 1
+    // falls through to case 2
+case 2:
+    // statements for case 2
+}
+```
+
+### Goto and Labels
 
 ```b
 goto label_name;
@@ -192,50 +232,125 @@ label_name:
     statement;
 ```
 
-### Data Types and Literals
+---
 
-#### Numeric Literals
+## Data Types and Literals
+
+### Numeric Literals
+
 ```b
 123     // Decimal
-012     // Octal (leading zero)
-0x1A    // Hexadecimal (if supported)
+0123    // Octal (leading zero)
 ```
 
-#### Character Constants
+### Character Constants
+
 ```b
-'A'           // Single character
-'AB'          // Two characters packed into one word
-'*e'          // Escape sequence for EOT
-'*n'          // Newline
-'*t'          // Tab
-'*0'          // Null character
+'A'        // Single character (ASCII value)
+'AB'       // Two characters packed into one word
+'ABCD'     // Four characters packed (word-size dependent)
 ```
 
-#### String Literals
+### Escape Sequences
+
+B uses `*` as the escape character (not backslash):
+
+| Escape | Meaning              | ASCII |
+|--------|----------------------|-------|
+| `*n`   | Newline              | 10    |
+| `*t`   | Tab                  | 9     |
+| `*e`   | End-of-text (EOT)    | 4     |
+| `*0`   | Null character       | 0     |
+| `**`   | Literal asterisk     | 42    |
+| `*'`   | Single quote         | 39    |
+| `*"`   | Double quote         | 34    |
+
+### String Literals
+
 ```b
-"hello world"           // String literal
-"hello*e"               // Explicit EOT termination
-"line 1*nline 2"        // Multi-line string
+"hello world"        // String literal (EOT terminated)
+"hello*e"            // Explicit EOT termination
+"line 1*nline 2"     // Embedded newline
+"say *"hello*""      // Embedded quotes
 ```
 
-### Arrays and Pointers
+---
 
-#### Array Declaration and Access
+## Arrays and Pointers
+
+### Array Declaration and Access
+
 ```b
-auto arr[10];           // Declare array of 10 words
-arr[5] = 42;            // Access element (word-addressed)
+auto arr[10];    // Declare array of 10 words
+arr[0] = 1;      // First element
+arr[9] = 10;     // Last element (0-indexed)
 ```
 
-#### Pointer Operations
+### Pointer Operations
+
 ```b
-auto p;                 // Pointer variable
-p = &variable;          // Address-of operator
-value = *p;             // Dereference operator
+auto p;          // Pointer variable
+auto x 42;
+p = &x;          // Address-of operator
+value = *p;      // Dereference operator (value == 42)
 ```
 
-### Advanced Features
+### Word vs Byte Addressing
 
-#### Comma-Separated Initializers
+**Word Addressing (default):**
+- Pointers store word indices
+- `arr[i]` accesses the i-th word
+- Compatible with original B semantics
+
+**Byte Addressing (`--byteptr`):**
+- Pointers store byte addresses
+- Standard C pointer semantics
+- Better for interop with C code
+
+---
+
+## Multi-File Compilation
+
+BCC supports compiling multiple B source files into a single executable:
+
+```bash
+bcc lib.b main.b -o program
+```
+
+### Cross-File Visibility
+
+- **Functions:** Automatically visible across all files (no declaration needed)
+- **Variables:** Use `extrn` to access variables defined in other files
+
+**File: lib.b**
+```b
+// Global variable definition
+counter 0;
+
+// Function definition
+increment() {
+    counter =+ 1;
+    return counter;
+}
+```
+
+**File: main.b**
+```b
+// Access variable from lib.b
+extrn counter;
+
+main() {
+    printf("Before: %d*n", counter);
+    increment();  // No extrn needed for functions
+    printf("After: %d*n", counter);
+}
+```
+
+---
+
+## Advanced Features
+
+### Comma-Separated Initializers
 
 B supports comma-separated initializers for external variables:
 
@@ -250,18 +365,20 @@ arr[5] 1, 2, 3, 4, 5;
 data { 10, 20, 30, 40 };
 ```
 
-#### Vector Operations
+### Vector Operations
 
 Arrays in B are word-addressed by default:
+
 ```b
 auto vec[100];
 vec[0] = 1;        // First element
 vec[99] = 100;     // Last element
 ```
 
-#### Function Parameters
+### Function Parameters
 
 Functions can take parameters:
+
 ```b
 print_number(n) {
     putchar(n + '0');
@@ -272,175 +389,322 @@ main() {
 }
 ```
 
-## Runtime Library (libb.a)
+---
 
-B programs have access to a comprehensive runtime library:
+## Runtime Library
 
-### Input/Output Functions
-- `putchar(c)` - Output character
-- `getchar()` - Input character
-- `print(expr)` - Print expression value
-- `printf(fmt, ...)` - Formatted output
+BCC provides a comprehensive runtime library with these functions:
 
-### String Functions
-- `char(str, i)` - Get character at index
-- `lchar(str, i, c)` - Set character at index
+### Input/Output
+
+| Function | Description |
+|----------|-------------|
+| `putchar(c)` | Output one character |
+| `getchar()` | Read one character (returns -1 on EOF) |
+| `print(n)` | Print integer value |
+| `printf(fmt, ...)` | Formatted output (supports `%d`, `%o`, `%c`, `%s`) |
+| `printn(n, base)` | Print integer in given base |
+
+### Character/String Functions
+
+| Function | Description |
+|----------|-------------|
+| `char(str, i)` | Get byte at index `i` from word array `str` |
+| `lchar(str, i, c)` | Set byte at index `i` in word array `str` to `c` |
+
+### Memory
+
+| Function | Description |
+|----------|-------------|
+| `getvec(n)` | Allocate `n` words of memory |
+| `rlsevec(ptr, n)` | Release allocated memory |
 
 ### File I/O
-- `open(name, mode)` - Open file
-- `close(fd)` - Close file
-- `read(fd, buf, n)` - Read from file
-- `write(fd, buf, n)` - Write to file
-- `creat(name, mode)` - Create file
-- `seek(fd, offset, whence)` - Seek in file
+
+| Function | Description |
+|----------|-------------|
+| `open(name, mode)` | Open file (mode: 0=read, 1=write) |
+| `close(fd)` | Close file descriptor |
+| `read(fd, buf, n)` | Read up to `n` bytes |
+| `write(fd, buf, n)` | Write `n` bytes |
+| `creat(name, mode)` | Create file with permissions |
+| `seek(fd, offset, whence)` | Seek in file |
 
 ### Process Control
-- `fork()` - Create process
-- `wait()` - Wait for process
-- `execl(path, ...)` - Execute program
-- `execv(path, argv)` - Execute with argument array
+
+| Function | Description |
+|----------|-------------|
+| `exit(code)` | Terminate program |
+| `fork()` | Create child process |
+| `wait()` | Wait for child process |
+| `execl(path, arg0, ..., 0)` | Execute program |
+| `execv(path, argv)` | Execute with argument vector |
 
 ### System Functions
-- `time(tvp)` - Get current time
-- `ctime(tvp)` - Format time as string
-- `getuid()` - Get user ID
-- `chdir(path)` - Change directory
-- `unlink(path)` - Delete file
+
+| Function | Description |
+|----------|-------------|
+| `time(tvp)` | Get current time |
+| `getuid()` | Get user ID |
+| `chdir(path)` | Change directory |
+| `unlink(path)` | Delete file |
+
+### Time/Delay
+
+| Function | Description |
+|----------|-------------|
+| `usleep(microseconds)` | Sleep for specified microseconds |
+
+### Math/Compatibility Helpers
+
+| Function | Description |
+|----------|-------------|
+| `sx64(x)` | Sign-extend 16-bit value to word size |
+
+---
 
 ## Implementation Details
 
-### Memory Layout
+### Word Semantics Modes
 
-B uses a word-based memory model:
-- **Word Size**: 16 bits (PDP-11 architecture)
-- **Pointer Representation**: Word indices, not byte addresses
-- **Array Storage**: Contiguous word storage
-- **String Storage**: Word arrays with `*e` termination
+BCC supports configurable word sizes via the `--word` flag:
 
-### Arithmetic Semantics
+#### `--word=host` (default)
+- Uses native host word size (typically 64-bit)
+- No arithmetic wraparound
+- Best performance
+- Recommended for new programs
 
-B arithmetic wraps at 16-bit boundaries:
-```b
-auto x = 65535;
-x =+ 1;        // x becomes 0 (wraparound)
-x =- 1;        // x becomes 65535 (underflow)
-```
+#### `--word=16`
+- Emulates PDP-11 16-bit word semantics
+- Arithmetic wraps at 16-bit boundaries (-32768 to 32767)
+- `32767 + 1` wraps to `-32768`
+- Use for historical B programs
+
+#### `--word=32`
+- Emulates 32-bit word semantics
+- Arithmetic wraps at 32-bit boundaries
+
+### Affected Operations
+
+When using `--word=16` or `--word=32`, these operations wrap:
+- Binary arithmetic: `+`, `-`, `*`, `/`, `%`, `<<`, `>>`, `&`, `|`
+- Unary negation: `-x`
+- Increment/decrement: `++`, `--`
+- Compound assignments: `=+`, `=-`, `=*`, `=/`, `=%`, `=<<`, `=>>`, `=&`, `=|`
+
+### Pointer Models
+
+**Word Addressing (default):**
+- Pointers store word indices
+- `ptr[i]` accesses word at index `i`
+- Original B semantics
+
+**Byte Addressing (`--byteptr`):**
+- Pointers store byte addresses
+- Standard C pointer semantics
+- Better portability
 
 ### Scope Rules
 
-- **Global Scope**: External variables and functions
-- **Function Scope**: Parameters and auto variables
-- **Block Scope**: Variables declared within blocks
-- **No Variable Shadowing**: B allows variable redeclaration
+- **Global Scope:** Functions and global variables
+- **Function Scope:** Parameters and auto variables
+- **Block Scope:** Variables declared within compound statements
 
 ### Error Handling
 
-B has limited runtime error checking:
-- **No Bounds Checking**: Array access can overflow
-- **No Null Pointer Checks**: Dereferencing invalid pointers crashes
-- **Limited Type Safety**: All operations are valid on word values
+B has minimal runtime error checking:
+
+- **No Bounds Checking:** Array access can overflow
+- **No Null Pointer Checks:** Invalid pointer dereference crashes
+- **No Type Safety:** All values are words
+
+---
+
+## Compiler Usage
+
+### Basic Compilation
+
+```bash
+bcc program.b -o program    # Compile and link
+./program                   # Run
+```
+
+### Multi-File Compilation
+
+```bash
+bcc lib.b main.b -o program
+```
+
+### Compiler Flags
+
+| Flag | Description |
+|------|-------------|
+| `-o FILE` | Output executable name |
+| `-c` | Compile only (no link) |
+| `--emit-c` | Keep generated C files alongside sources |
+| `--keep-c` | Keep temporary C files |
+| `--word=N` | Word size: `host`, `16`, or `32` |
+| `--byteptr` | Use byte-addressed pointers |
+| `-v` | Verbose output |
+
+---
 
 ## Historical Context
 
 ### Development Timeline
-- **1971**: B development begins at Bell Labs
-- **1969**: B development begins
-- **1972**: B runs on Unix v1, PDP-11
-- **1973**: B used for Unix v4 development
-- **1974-1975**: B evolves toward C
-- **1978**: C supersedes B as primary development language
+
+- **1969:** B development begins
+- **1971:** B in active use at Bell Labs
+- **1972:** B runs on Unix v1, PDP-11
+- **1973:** B used for Unix v4 development
+- **1974–1975:** B evolves toward C
+- **1978:** C supersedes B for Unix development
 
 ### Key Innovations
-- **Single Data Type**: Simplified compiler implementation
-- **Word Addressing**: Efficient for PDP-11 architecture
-- **Compact Syntax**: Influenced C's design decisions
-- **Runtime Library**: Comprehensive system interface
+
+- **Single Data Type:** Simplifies compiler design
+- **Word Addressing:** Efficient on PDP-11
+- **Compact Syntax:** Influenced C
+- **Comprehensive Runtime Library:** Provided rich system interface
 
 ### Evolution to C
+
 B directly influenced C's development:
-- **Type System**: C added types to B's typeless design
-- **Syntax**: Many B constructs carried over to C
-- **Libraries**: B's runtime functions became C standard library
-- **Philosophy**: B's simplicity influenced C's design principles
+
+- **Type System:** C added a type system to B's typeless roots
+- **Syntax:** Many B constructs carried into C
+- **Libraries:** B's runtime became C’s standard library
+- **Philosophy:** B's simplicity deeply informed C’s design principles
+
+---
 
 ## Examples
 
 ### Hello World
+
 ```b
 main() {
-    printf("hello world*n");
+    printf("hello, world*n");
 }
 ```
 
-### Factorial Function
+### Factorial
+
 ```b
 fact(n) {
-    auto result = 1;
-    while (n > 1) {
-        result =* n;
-        n =- 1;
-    }
-    return result;
+    if (n <= 1) return 1;
+    return n * fact(n - 1);
 }
 
 main() {
-    print(fact(5));  // Prints 120
+    auto i 1;
+    while (i <= 10) {
+        printf("%d! = %d*n", i, fact(i));
+        i =+ 1;
+    }
+}
+```
+
+### Fibonacci
+
+```b
+fib(n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+main() {
+    auto i 0;
+    while (i < 15) {
+        printf("fib(%d) = %d*n", i, fib(i));
+        i =+ 1;
+    }
 }
 ```
 
 ### Character Processing
+
 ```b
+// Convert lowercase to uppercase
 main() {
     auto c;
     while ((c = getchar()) != '*e') {
-        if (c >= 'a' && c <= 'z') {
-            c =+ ('A' - 'a');  // Convert to uppercase
+        if (c >= 'a' & c <= 'z') {
+            c =- ('a' - 'A');
         }
         putchar(c);
     }
 }
 ```
 
-### Array Usage
+### Array Operations
+
 ```b
 main() {
-    auto arr[10];
-    auto i = 0;
+    auto arr[10], i;
 
+    // Fill array with squares
+    i = 0;
     while (i < 10) {
         arr[i] = i * i;
         i =+ 1;
     }
 
+    // Print array
     i = 0;
     while (i < 10) {
-        print(arr[i]);
-        putchar(' ');
+        printf("%d: %d*n", i, arr[i]);
         i =+ 1;
     }
-    putchar('*n');
 }
 ```
+
+### Prime Number Check
+
+```b
+is_prime(n) {
+    auto i;
+    if (n < 2) return 0;
+    if (n == 2) return 1;
+    if (n % 2 == 0) return 0;
+    
+    i = 3;
+    while (i * i <= n) {
+        if (n % i == 0) return 0;
+        i =+ 2;
+    }
+    return 1;
+}
+
+main() {
+    auto n 2;
+    printf("Primes under 50:*n");
+    while (n < 50) {
+        if (is_prime(n)) {
+            printf("%d ", n);
+        }
+        n =+ 1;
+    }
+    printf("*n");
+}
+```
+
+---
 
 ## References
 
 ### Primary Sources
-- [B Reference Manual - Bell Labs](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
-- [B Tutorial - Bell Labs](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.pdf)
-- [Unix Programmer's Manual v1](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/man71.pdf)
 
-### Historical Documentation
-- [Users' Reference to B (1972)](https://www.bell-labs.com/usr/dmr/www/kbman.html)
-- [B on Honeywell Systems (1973)](https://www.bell-labs.com/usr/dmr/www/cstr8.pdf)
-- [Unix Heritage Society Archives](https://www.tuhs.org/)
+- *Users' Reference to B* — Ken Thompson, Bell Labs (1972)
+- *B Reference Manual* — Bell Labs
+- *Unix Programmer's Manual v1*
 
----
+### See Also
 
-## See Also
-
-- [BCC Compiler Reference](../README.md)
-- [B Programming Language Wiki](../WIKI_HOME.md)
-- [Data Types & Literals](../WIKI_DATA_TYPES.md)
-- [Examples](../WIKI_EXAMPLES.md)
-- [File I/O](../WIKI_FILE_IO.md)
-- [System Calls](../WIKI_SYSTEM_CALLS.md)
+- [BCC Compiler README](README.md)
+- [Runtime Library Reference](WIKI_RUNTIME_LIBRARY.md)
+- [Data Types & Literals](WIKI_DATA_TYPES.md)
+- [Examples](WIKI_EXAMPLES.md)
+- [File I/O](WIKI_FILE_IO.md)
+- [System Calls](WIKI_SYSTEM_CALLS.md)
