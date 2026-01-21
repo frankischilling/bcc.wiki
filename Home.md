@@ -157,7 +157,7 @@ B directly shaped C's design philosophy:
 ### Contributing
 Found an error? Have additional examples? Want to improve the documentation?
 
-**Contribute to BCC**: [GitHub Repository](../README.md)
+**Contribute to BCC**: [GitHub Repository](https://github.com/frankischilling/bcc/)
 
 ---
 
