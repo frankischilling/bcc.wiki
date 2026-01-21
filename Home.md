@@ -106,9 +106,9 @@ Faithful B compiler implementation in C99
 ```
 
 ### Testing & Debugging
+- **[Test Suite](WIKI_TESTS.md)** - Comprehensive test framework
 - **Built-in Debuggers**: `--dump-tokens`, `--dump-ast`, `--dump-c`
 - **Error Messages**: Historic 2-letter codes or verbose output
-- **Test Suites**: Comprehensive B language test cases
 
 ---
 
@@ -165,11 +165,8 @@ Found an error? Have additional examples? Want to improve the documentation?
 
 ### Basic Program Structure
 ```b
-// External declarations
-extrn putchar, getchar;
-
-// Global variables
-auto global_var;
+// Global variable
+counter 0;
 
 // Function definition
 main() {
@@ -189,7 +186,7 @@ while (i < 10) {
 
 // String processing
 auto str[100];
-str[0] = `h'; str[1] = `i'; str[2] = `*e';
+lchar(str, 0, 'h'); lchar(str, 1, 'i'); lchar(str, 2, '*e');
 
 // Function call
 result = my_function(arg1, arg2);
