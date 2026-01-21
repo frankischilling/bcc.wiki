@@ -62,6 +62,24 @@ auto second;
 second = char(str, 1);        // Gets 'i'
 ```
 
+### Pointer Modes and Byte Packing
+
+The behavior of `char()` and `lchar()` depends on the pointer mode:
+
+**Byte-Addressed Mode (`--byteptr`, default):**
+- Bytes are accessed directly from memory
+- `char(str, i)` reads byte at address `str + i`
+- Works naturally with C strings
+
+**Word-Addressed Mode (no `--byteptr`):**
+- Bytes are packed into words with byte 0 at the LSB
+- Multiple bytes share each word (e.g., 8 bytes per 64-bit word)
+- `char(str, i)` extracts byte `i` from the packed words
+- Matches original PDP-11 B behavior
+
+**Endianness Note:**
+In word-addressed mode, bytes are packed with byte 0 at the least-significant position (PDP-11/little-endian convention). The implementation operates on word values, not memory layout, so behavior is consistent regardless of host endianness—as long as all access goes through `char()`/`lchar()`.
+
 ### Character Packing
 
 B packs 1-2 characters into each 16-bit word for strings (character constants may include up to 4 ASCII bytes):
