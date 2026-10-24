@@ -1,6 +1,6 @@
 # Control flow
 
-Implementation notes reflect [revision dcbded7](https://github.com/frankischilling/bcc/tree/dcbded78e18fe376f9deb15e500d066d8772e756).
+Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
 
 Strict B72 has `if`, `else`, `while`, `switch`, `case`, `goto`, and `return`.
 A body can be a single statement or a block. Declarations prefix the
@@ -56,7 +56,7 @@ main() {
 to its function; do not branch into another function or keep a label value
 after its invocation returns. Label cells are writable and retain their values across invocations of the
 function. The host, bootstrap, and native backends check this behavior.
-See the [runnable label-cell example](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/examples/b72/label_cells.b).
+See the [runnable label-cell example](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/examples/b72/label_cells.b).
 
 A value return is `return(value);`, including the parentheses. A bare
 `return;` is valid when the caller does not depend on a result.

@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision dcbded7](https://github.com/frankischilling/bcc/tree/dcbded78e18fe376f9deb15e500d066d8772e756).
+Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
 
 The target dialect is Ken Thompson's *Users' Reference to B*, dated January 7,
 1972, for the PDP-11. Use the [edited text][kbman] alongside the [original
@@ -71,7 +71,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF
@@ -226,3 +226,21 @@ values, and source-defined functions named `malloc` or `strlen`. The bootstrap
 uses private names for locals and parameters as well as external bindings.
 Host compatibility mode retains its older naming/interop rules and does not
 have the same complete identifier isolation.
+
+## Date-specific library names
+
+The November 1971 `/etc/libb.a` entry, page 15 of the [section VII excerpt][man71],
+lists `getchr`, `putchr`, `makdir`, and `intr`. January 1972's section 8 uses
+`getchar`, `putchar`, and `mkdir` and does not list `intr`. Preserve these
+version distinctions; calling the earlier names modern additions is wrong.
+A table of names alone does not establish their exact calling or byte-output
+semantics. The reconstruction's source filenames can also differ from the
+symbols they export, so check the actual declarations rather than inferring
+an API from a filename.
+
+Ritchie's [introduction to CSTR 8](https://cm-bell-labs.github.io/who/dmr/bintro.html)
+identifies the January 1973 report as the Honeywell 6070/MH-TSS description.
+Johnson's [reference](https://cm-bell-labs.github.io/who/dmr/bref.html) includes
+features outside the selected PDP-11 grammar, including `~`, `^`, and switch
+`default`. It is comparison evidence for other B dialects, not a reason to
+silently change the January 1972 strict mode.

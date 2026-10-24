@@ -1,6 +1,6 @@
 # Runtime library
 
-Implementation notes reflect [revision dcbded7](https://github.com/frankischilling/bcc/tree/dcbded78e18fe376f9deb15e500d066d8772e756).
+Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
 
 The host compiler uses `lib/libb.c` and its private headers, either linked
 with generated C or embedded by `--inline-runtime`. It does not ship a
@@ -26,11 +26,22 @@ historical B environment.
 - Terminal and interrupts: `gtty`, `stty`, `intr`, with the limits below.
 
 Host additions include `alloc`, `free`, `abort`, `system`, `usleep`, `argc`,
-function-style `argv(i)`, `getchr`, `putchr`, `print`, `putnum`, `flush`,
+function-style `argv(i)`, `print`, `putnum`, `flush`,
 `openr`, `openw`, `reread`, and `callf`. Do not assume the native compiler
 implements every host helper. The host ABI declarations are in
-[`libb.h`](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/lib/libb.h), and source-name binding is in
-[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/src/emitter.c).
+[`libb.h`](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/lib/libb.h), and source-name binding is in
+[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/src/emitter.c).
+
+## Library names vary by date
+
+The [November 1971 library list](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/man71.pdf#page=15)
+includes `getchr`, `putchr`, `makdir`, and `intr`. The January 1972 B reference
+instead describes `getchar`, `putchar`, and `mkdir` in its library section.
+Those older names are not modern inventions. BCC retains several of them,
+but a shared name does not prove identical semantics: the host `putchr`
+helper writes one low byte, while `putchar` supports packed character pairs.
+The host signal wrapper is also not a reconstruction of the original
+interpreter's interrupt-handler mechanism.
 
 ## Arguments and process replacement
 
@@ -117,15 +128,18 @@ settings must save and restore them, including on error paths.
 ## Allocation and interoperability
 
 `alloc(n)` allocates host storage for `n` B cells; `free(p)` releases it.
-Use positive, bounded sizes and do not use a pointer after freeing it.
-The translated 16-bit address pool is finite. An allocation error is not
-currently a recoverable B exception.
+Negative sizes and sizes whose byte count would overflow are rejected before
+allocation. A zero-size request returns a freeable address backed by one host
+cell; it does not promise any usable elements. Do not use a pointer after
+freeing it. The translated 16-bit address pool is finite. Invalid sizes and
+allocation failures terminate the program with a diagnostic rather than
+raising a recoverable B exception.
 
 `callf` is a host compatibility bridge, not an emulator for a Honeywell
 Fortran or GMAP calling convention. It resolves selected shims and dynamic
 symbols using the host ABI. `B_CALLF_LIB` selects an optional shared library;
 any library loaded this way executes native code in the program's process.
-See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/lib/libb.c) for dispatch, argument conversion, and
+See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/lib/libb.c) for dispatch, argument conversion, and
 supported built-in shims before defining an external wrapper. No arbitrary
 foreign ABI or floating-point argument convention is promised.
 
@@ -139,5 +153,5 @@ interposition; the host backend does not yet implement that whole model.
 Return conventions are per function, not a universal zero/success rule.
 In particular, printing and string helpers should not be used as reliable
 I/O error reporting. See the [conformance notes](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE)
-for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/docs/testing.md) for
+for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/docs/testing.md) for
 checks that distinguish host behavior from real-kernel behavior.

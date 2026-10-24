@@ -1,6 +1,6 @@
 # Unix interfaces
 
-Implementation notes reflect [revision dcbded7](https://github.com/frankischilling/bcc/tree/dcbded78e18fe376f9deb15e500d066d8772e756).
+Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
 
 The host runtime translates B values into host library calls. The native
 PDP-11 runtime invokes the restored kernel. Neither the existence of a
@@ -24,8 +24,9 @@ Success replaces the process; returning indicates failure. Host environment
 and descriptor inheritance follow the host operating system, rather than
 reproducing an original PDP-11 process image.
 
-The historical spelling for directory creation is `mkdir(path,mode)`.
-`makdir` remains available as a project alias. Host privilege and filesystem
+The January 1972 reference spells directory creation `mkdir(path,mode)`.
+The November 1971 library list uses `makdir`; BCC supports both spellings as
+aliases. Host privilege and filesystem
 checks still apply. `exit()` is the historical no-argument form; an explicit
 host exit status is an extension.
 

@@ -1,6 +1,6 @@
 # Functions
 
-Implementation notes reflect [revision dcbded7](https://github.com/frankischilling/bcc/tree/dcbded78e18fe376f9deb15e500d066d8772e756).
+Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
 
 A B function definition consists of a name, a parenthesized parameter list,
 and one statement. A block is common, but is not required. Definitions are
@@ -8,7 +8,7 @@ external: B72 has no nested function definitions or closures.
 
 These rules follow sections 4.1, 5.6, 6, and 7.3 of Thompson's
 [*Users' Reference to B*](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html).
-For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/docs/cli.md).
+For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/docs/cli.md).
 
 ## Parameters and results
 
