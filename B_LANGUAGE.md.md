@@ -1,11 +1,11 @@
 # B language guide
 
-Implementation notes reflect [revision acdc780](https://github.com/frankischilling/bcc/tree/acdc780df1d96c0d80544eafae6c0801a4ebce1a).
+Implementation notes reflect [revision 3620475](https://github.com/frankischilling/bcc/tree/3620475b8095db44d0570f8cd0def4351ac539d6).
 
 BCC's historical baseline is Thompson's January 7, 1972 PDP-11 B reference.
 The repository contains several implementations and host conveniences;
 choosing a compiler or a flag changes which parts of that baseline are
-modeled. Start with the [README](https://github.com/frankischilling/bcc/blob/acdc780df1d96c0d80544eafae6c0801a4ebce1a/README.md) for build commands and the
+modeled. Start with the [README](https://github.com/frankischilling/bcc/blob/3620475b8095db44d0570f8cd0def4351ac539d6/README.md) for build commands and the
 [conformance notes](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE) for evidence and known gaps.
 
 ## A small program
@@ -41,9 +41,9 @@ than setting a scalar to three.
 - [Runtime](https://github.com/frankischilling/bcc/wiki/WIKI_RUNTIME_LIBRARY.md): Unix interfaces and emulation limits.
 - [Examples](https://github.com/frankischilling/bcc/wiki/WIKI_EXAMPLES.md) and [tests](https://github.com/frankischilling/bcc/wiki/WIKI_TESTS.md).
 
-The [CLI guide](https://github.com/frankischilling/bcc/blob/acdc780df1d96c0d80544eafae6c0801a4ebce1a/docs/cli.md) covers host options. The
-[B-written bootstrap](https://github.com/frankischilling/bcc/blob/acdc780df1d96c0d80544eafae6c0801a4ebce1a/bootstrap/README.md) and
-[native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/acdc780df1d96c0d80544eafae6c0801a4ebce1a/pdp-11/bcc-pdp/README.md) have their own interfaces.
+The [CLI guide](https://github.com/frankischilling/bcc/blob/3620475b8095db44d0570f8cd0def4351ac539d6/docs/cli.md) covers host options. The
+[B-written bootstrap](https://github.com/frankischilling/bcc/blob/3620475b8095db44d0570f8cd0def4351ac539d6/bootstrap/README.md) and
+[native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/3620475b8095db44d0570f8cd0def4351ac539d6/pdp-11/bcc-pdp/README.md) have their own interfaces.
 Do not assume a host flag is accepted by the native driver.
 
 ## Dialects are not interchangeable
