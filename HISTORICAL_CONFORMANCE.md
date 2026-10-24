@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision d888b73](https://github.com/frankischilling/bcc/tree/d888b7328d08523c21284d44f5e2b3d5a859f2bd).
+Implementation notes reflect [revision dcbded7](https://github.com/frankischilling/bcc/tree/dcbded78e18fe376f9deb15e500d066d8772e756).
 
 The target dialect is Ken Thompson's *Users' Reference to B*, dated January 7,
 1972, for the PDP-11. Use the [edited text][kbman] alongside the [original
@@ -71,7 +71,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/dcbded78e18fe376f9deb15e500d066d8772e756/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF
@@ -218,3 +218,11 @@ exercise their addresses and both bare and computed branches after mutation.
 The host library also exposes the section 8 spelling `mkdir`; `makdir` remains
 an alias. The bootstrap accepts the historical zero-argument `exit()` call
 and separates source-defined function and data symbols from host C declarations.
+
+Strict host identifiers are isolated from C headers: B functions and data
+can use names such as `select` and `FILE`, and locals can use `errno` or
+`word`. Tests cover same-file and cross-file definitions, saved function
+values, and source-defined functions named `malloc` or `strlen`. The bootstrap
+uses private names for locals and parameters as well as external bindings.
+Host compatibility mode retains its older naming/interop rules and does not
+have the same complete identifier isolation.
