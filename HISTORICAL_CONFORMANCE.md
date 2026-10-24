@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision 876c61e](https://github.com/frankischilling/bcc/tree/876c61e2d118b537accc7d65549dc7705b8f83e9).
+Implementation notes reflect [revision d68c01a](https://github.com/frankischilling/bcc/tree/d68c01a75a4afcd2dd2f6f10396116809e1ad67e).
 
 The target dialect is Ken Thompson's *Users' Reference to B*, dated January 7,
 1972, for the PDP-11. Use the [edited text][kbman] alongside the [original
@@ -71,7 +71,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF

@@ -1,6 +1,6 @@
 # Functions
 
-Implementation notes reflect [revision 876c61e](https://github.com/frankischilling/bcc/tree/876c61e2d118b537accc7d65549dc7705b8f83e9).
+Implementation notes reflect [revision d68c01a](https://github.com/frankischilling/bcc/tree/d68c01a75a4afcd2dd2f6f10396116809e1ad67e).
 
 A B function definition consists of a name, a parenthesized parameter list,
 and one statement. A block is common, but is not required. Definitions are
@@ -8,7 +8,7 @@ external: B72 has no nested function definitions or closures.
 
 These rules follow sections 4.1, 5.6, 6, and 7.3 of Thompson's
 [*Users' Reference to B*](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html).
-For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/docs/cli.md).
+For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/docs/cli.md).
 
 ## Parameters and results
 
@@ -58,7 +58,7 @@ Declared parameters occupy consecutive word cells in declaration order.
 Taking the first parameter's address and indexing that block reaches the
 following declared parameters. Writing through such an address changes the
 parameter, not the caller's original variable. Recursive calls have separate
-blocks. See the [parameter-cell example](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/examples/b72/parameter_cells.b).
+blocks. See the [parameter-cell example](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/examples/b72/parameter_cells.b).
 
 The host and bootstrap use an explicit parameter block instead of relying
 on how a C compiler spills argument registers. In translated 16-bit mode,
@@ -89,7 +89,7 @@ main() {
 A source-defined function name has an assignable cell containing its function
 value. The host, bootstrap, and native compilers support replacement through
 the name or its address, and a saved copy of the previous value still calls
-the original body. See the [runnable function-cell example](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/examples/b72/function_cells.b).
+the original body. See the [runnable function-cell example](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/examples/b72/function_cells.b).
 Cells are initialized once, not each time the function is called.
 
 The host and bootstrap do not yet give every built-in runtime name this

@@ -1,6 +1,6 @@
 # Runtime library
 
-Implementation notes reflect [revision 876c61e](https://github.com/frankischilling/bcc/tree/876c61e2d118b537accc7d65549dc7705b8f83e9).
+Implementation notes reflect [revision d68c01a](https://github.com/frankischilling/bcc/tree/d68c01a75a4afcd2dd2f6f10396116809e1ad67e).
 
 The host compiler uses `lib/libb.c` and its private headers, either linked
 with generated C or embedded by `--inline-runtime`. It does not ship a
@@ -29,8 +29,21 @@ Host additions include `alloc`, `free`, `abort`, `system`, `usleep`, `argc`,
 function-style `argv(i)`, `print`, `putnum`, `flush`,
 `openr`, `openw`, `reread`, and `callf`. Do not assume the native compiler
 implements every host helper. The host ABI declarations are in
-[`libb.h`](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/lib/libb.h), and source-name binding is in
-[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/src/emitter.c).
+[`libb.h`](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/lib/libb.h), and source-name binding is in
+[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/src/emitter.c).
+
+## Host command-line replay
+
+`reread()` makes subsequent character input replay the program name and
+arguments, joined with spaces and followed by a newline. After that input
+ends, reading resumes from standard input. Empty arguments preserve their
+space-separated positions; shell quoting is not reconstructed. With no
+arguments after the program name, the helper leaves input unchanged.
+
+Calling it again replaces any unread replay. It uses an anonymous seekable
+file, so long argument lists do not depend on pipe capacity and repeated calls
+do not accumulate open descriptors. This is a host helper, not a B72 library
+entry.
 
 ## Library names vary by date
 
@@ -139,7 +152,7 @@ raising a recoverable B exception.
 Fortran or GMAP calling convention. It resolves selected shims and dynamic
 symbols using the host ABI. `B_CALLF_LIB` selects an optional shared library;
 any library loaded this way executes native code in the program's process.
-See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/lib/libb.c) for dispatch, argument conversion, and
+See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/lib/libb.c) for dispatch, argument conversion, and
 supported built-in shims before defining an external wrapper. No arbitrary
 foreign ABI or floating-point argument convention is promised.
 
@@ -154,5 +167,5 @@ the host and bootstrap still lack that complete runtime interface.
 Return conventions are per function, not a universal zero/success rule.
 In particular, printing and string helpers should not be used as reliable
 I/O error reporting. See the [conformance notes](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE)
-for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/docs/testing.md) for
+for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/d68c01a75a4afcd2dd2f6f10396116809e1ad67e/docs/testing.md) for
 checks that distinguish host behavior from real-kernel behavior.
