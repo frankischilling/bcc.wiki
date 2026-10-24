@@ -1,6 +1,6 @@
 # Runtime library
 
-Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
+Implementation notes reflect [revision 901506a](https://github.com/frankischilling/bcc/tree/901506a7344f245df854327a42747651a9724186).
 
 The host compiler uses `lib/libb.c` and its private headers, either linked
 with generated C or embedded by `--inline-runtime`. It does not ship a
@@ -29,8 +29,8 @@ Host additions include `alloc`, `free`, `abort`, `system`, `usleep`, `argc`,
 function-style `argv(i)`, `print`, `putnum`, `flush`,
 `openr`, `openw`, `reread`, and `callf`. Do not assume the native compiler
 implements every host helper. The host ABI declarations are in
-[`libb.h`](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/lib/libb.h), and source-name binding is in
-[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/src/emitter.c).
+[`libb.h`](https://github.com/frankischilling/bcc/blob/901506a7344f245df854327a42747651a9724186/lib/libb.h), and source-name binding is in
+[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/901506a7344f245df854327a42747651a9724186/src/emitter.c).
 
 ## Library names vary by date
 
@@ -139,7 +139,7 @@ raising a recoverable B exception.
 Fortran or GMAP calling convention. It resolves selected shims and dynamic
 symbols using the host ABI. `B_CALLF_LIB` selects an optional shared library;
 any library loaded this way executes native code in the program's process.
-See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/lib/libb.c) for dispatch, argument conversion, and
+See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/901506a7344f245df854327a42747651a9724186/lib/libb.c) for dispatch, argument conversion, and
 supported built-in shims before defining an external wrapper. No arbitrary
 foreign ABI or floating-point argument convention is promised.
 
@@ -147,11 +147,12 @@ foreign ABI or floating-point argument convention is promised.
 
 Source-defined library functions replace host source-level calls, including
 function values. Internal calls within the bundled host runtime still use
-its own helpers. The native runtime supports writable function cells and
-interposition; the host backend does not yet implement that whole model.
+its own helpers. All three compilers support writable cells for source-defined functions.
+The native runtime also exposes writable library cells and interposition;
+the host and bootstrap still lack that complete runtime interface.
 
 Return conventions are per function, not a universal zero/success rule.
 In particular, printing and string helpers should not be used as reliable
 I/O error reporting. See the [conformance notes](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE)
-for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/docs/testing.md) for
+for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/901506a7344f245df854327a42747651a9724186/docs/testing.md) for
 checks that distinguish host behavior from real-kernel behavior.

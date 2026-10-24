@@ -1,6 +1,6 @@
 # Functions
 
-Implementation notes reflect [revision 970a030](https://github.com/frankischilling/bcc/tree/970a0306e0ccd5f89445f45aab83d662bd877f68).
+Implementation notes reflect [revision 901506a](https://github.com/frankischilling/bcc/tree/901506a7344f245df854327a42747651a9724186).
 
 A B function definition consists of a name, a parenthesized parameter list,
 and one statement. A block is common, but is not required. Definitions are
@@ -8,7 +8,7 @@ external: B72 has no nested function definitions or closures.
 
 These rules follow sections 4.1, 5.6, 6, and 7.3 of Thompson's
 [*Users' Reference to B*](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html).
-For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/970a0306e0ccd5f89445f45aab83d662bd877f68/docs/cli.md).
+For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/901506a7344f245df854327a42747651a9724186/docs/cli.md).
 
 ## Parameters and results
 
@@ -71,12 +71,17 @@ main() {
 }
 ```
 
-The historical language also gives a function name an assignable cell
-containing its function value. The native PDP-11 compiler implements those
-cells, including address-based replacement and runtime-function replacement.
-The host C backend and B-written bootstrap do not yet implement that complete
-model. Calling a saved function value is supported; assigning a new value to
-a function's defining name is not a portable cross-backend operation here.
+A source-defined function name has an assignable cell containing its function
+value. The host, bootstrap, and native compilers support replacement through
+the name or its address, and a saved copy of the previous value still calls
+the original body. See the [runnable function-cell example](https://github.com/frankischilling/bcc/blob/901506a7344f245df854327a42747651a9724186/examples/b72/function_cells.b).
+Cells are initialized once, not each time the function is called.
+
+The host and bootstrap do not yet give every built-in runtime name this
+same writable-cell interface. A B definition can replace a library name in
+source-level calls, but internal bundled-runtime calls still use their own
+helpers. The native runtime supports those writable library cells and
+interposition too. Keep this distinction separate from source-function cells.
 
 BCC does not promise C ABI compatibility for arbitrary B function values.
 Use documented host interoperability facilities where needed, and keep those
