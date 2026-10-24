@@ -1,6 +1,6 @@
 # Runtime library
 
-Implementation notes reflect [revision fcb8be2](https://github.com/frankischilling/bcc/tree/fcb8be2068ed3bd8c25e7cced9eb703f435803ed).
+Implementation notes reflect [revision e084a0c](https://github.com/frankischilling/bcc/tree/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c).
 
 The host compiler uses `lib/libb.c` and its private headers, either linked
 with generated C or embedded by `--inline-runtime`. It does not ship a
@@ -29,8 +29,24 @@ Host additions include `alloc`, `free`, `abort`, `system`, `usleep`, `argc`,
 function-style `argv(i)`, `print`, `putnum`, `flush`,
 `openr`, `openw`, `reread`, and `callf`. Do not assume the native compiler
 implements every host helper. The host ABI declarations are in
-[`libb.h`](https://github.com/frankischilling/bcc/blob/fcb8be2068ed3bd8c25e7cced9eb703f435803ed/lib/libb.h), and source-name binding is in
-[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/fcb8be2068ed3bd8c25e7cced9eb703f435803ed/src/emitter.c).
+[`libb.h`](https://github.com/frankischilling/bcc/blob/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c/lib/libb.h), and source-name binding is in
+[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c/src/emitter.c).
+
+## Supplied library bindings
+
+A program can supply its own function or data cell for a library name.
+Formatting follows those bindings when it calls `char`, `putchar`, and
+`printn`; line input follows `getchar` and `lchar`. Changing a supplied cell
+also changes later callbacks. See the [output-capture example](https://github.com/frankischilling/bcc/blob/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c/examples/b72/library_capture.b).
+Host calls and function values resolve supplied library definitions even
+when the provider was compiled into a separate object. Ordinary separate
+B-object linking still requires strict mode when a name is not a known
+runtime entry; compatibility mode also exposes C calls.
+
+This is not yet writable storage for every host-owned built-in. Without a
+supplied source cell, taking a built-in's address or replacing its binding
+still has the documented host limits. The dynamic C-call bridge is a host
+interop helper, not an ordinary historical library binding.
 
 ## Host command-line replay
 
@@ -152,7 +168,7 @@ raising a recoverable B exception.
 Fortran or GMAP calling convention. It resolves selected shims and dynamic
 symbols using the host ABI. `B_CALLF_LIB` selects an optional shared library;
 any library loaded this way executes native code in the program's process.
-See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/fcb8be2068ed3bd8c25e7cced9eb703f435803ed/lib/libb.c) for dispatch, argument conversion, and
+See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c/lib/libb.c) for dispatch, argument conversion, and
 supported built-in shims before defining an external wrapper. No arbitrary
 foreign ABI or floating-point argument convention is promised.
 
@@ -167,5 +183,5 @@ the host and bootstrap still lack that complete runtime interface.
 Return conventions are per function, not a universal zero/success rule.
 In particular, printing and string helpers should not be used as reliable
 I/O error reporting. See the [conformance notes](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE)
-for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/fcb8be2068ed3bd8c25e7cced9eb703f435803ed/docs/testing.md) for
+for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c/docs/testing.md) for
 checks that distinguish host behavior from real-kernel behavior.

@@ -1,6 +1,6 @@
 # Character and formatted output
 
-Implementation notes reflect [revision fcb8be2](https://github.com/frankischilling/bcc/tree/fcb8be2068ed3bd8c25e7cced9eb703f435803ed).
+Implementation notes reflect [revision e084a0c](https://github.com/frankischilling/bcc/tree/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c).
 
 Declare library names with `extrn` in the function that uses them. Host BCC
 recognizes some runtime names implicitly for compatibility, but examples in
@@ -66,6 +66,12 @@ runtime caching distinguishes the two modes.
 NULs; host compatibility mode stops at NUL or 004. `putchr(c)` writes only
 the low byte. `print(n)` is a host convenience that adds a newline;
 `putnum(n)` writes decimal without one.
+
+The native helper and strict host `getstr(buf)` return the number of characters
+stored, excluding the final 004. Compatibility host mode retains its buffer
+return value and treats carriage return as a line terminator. Strict mode keeps
+carriage return as data and stops on newline or 004. This helper is a project
+interface, not an entry in the January 1972 library list.
 
 `getstr(buf)` has no length parameter. It cannot prevent a too-long input
 line from overrunning its destination. Prefer a bounded `getchar`/`lchar`
