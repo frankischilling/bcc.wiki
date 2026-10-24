@@ -1,15 +1,15 @@
 # File I/O
 
-Implementation notes reflect [revision 8418259](https://github.com/frankischilling/bcc/tree/8418259106383eb76c88a2aa6d555bba137a1706).
+Implementation notes reflect [revision acdc780](https://github.com/frankischilling/bcc/tree/acdc780df1d96c0d80544eafae6c0801a4ebce1a).
 
 Descriptor operations use byte counts, even though B pointers count words
 in strict mode. A successful short read or write is possible; callers that
 need an entire block must loop until the requested bytes are transferred or
 an error/end-of-file occurs.
 
-- `open(name,mode)` opens an existing file. Use 0 for reading and 1 for
-  writing. The host implementation does not provide a read/write mode 2;
-  it currently treats nonzero modes as write-only.
+- `open(name,mode)` opens an existing file. Use 0 for reading; every nonzero
+  B word requests write-only access. Mode 2 is not a read/write extension.
+  Opening does not create or truncate the file, and starts at offset zero.
 - `creat(name,mode)` creates or truncates a file and returns its descriptor.
 - `close(fd)` closes a descriptor.
 - `read(fd,buf,count)` returns the bytes read, zero at EOF, or -1 on error.
