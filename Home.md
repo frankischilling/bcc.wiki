@@ -1,216 +1,40 @@
-# B Programming Language Wiki
+# BCC wiki
 
-> *"You can't trust code that you did not totally create yourself,"*
-> — Ken Thompson
+Implementation notes reflect [revision d888b73](https://github.com/frankischilling/bcc/tree/d888b7328d08523c21284d44f5e2b3d5a859f2bd). These changes are being reviewed in [PR #1](https://github.com/frankischilling/bcc/pull/1); this page does not claim they are merged.
 
-## Welcome to the B Programming Language Wiki
+BCC is a B compiler project with a host C backend, an x86-64 assembly-source
+build, a B-written bootstrap compiler, and a separate native PDP-11 compiler.
+Its historical language baseline is Thompson's January 7, 1972 PDP-11
+*Users' Reference to B*. Historical compatibility remains work in progress.
 
-**B** is the legendary programming language that served as the direct predecessor to C. Created by Ken Thompson at Bell Labs in 1969, B was the systems programming language used to develop early versions of Unix on the PDP-11 computer.
+## Start here
 
----
+- [Build and run BCC](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/README.md).
+- [Language guide](https://github.com/frankischilling/bcc/wiki/B_LANGUAGE.md).
+- [Compiler options](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/docs/cli.md).
+- [Historical sources and remaining differences](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE).
 
-## Quick Start
+## Language and library
 
-### Hello World in B
-```b
-main() {
-    printf("hello world*n");
-}
-```
+- [Words and literals](https://github.com/frankischilling/bcc/wiki/WIKI_DATA_TYPES.md).
+- [Control flow](https://github.com/frankischilling/bcc/wiki/WIKI_CONTROL_STRUCTURES.md).
+- [Functions](https://github.com/frankischilling/bcc/wiki/WIKI_FUNCTIONS.md).
+- [Arrays and pointers](https://github.com/frankischilling/bcc/wiki/WIKI_ARRAYS_POINTERS.md).
+- [Strings](https://github.com/frankischilling/bcc/wiki/WIKI_STRING_OPERATIONS.md).
+- [Formatted output](https://github.com/frankischilling/bcc/wiki/WIKI_IO_FUNCTIONS.md).
+- [File I/O](https://github.com/frankischilling/bcc/wiki/WIKI_FILE_IO.md).
+- [Runtime library](https://github.com/frankischilling/bcc/wiki/WIKI_RUNTIME_LIBRARY.md).
+- [Unix interfaces](https://github.com/frankischilling/bcc/wiki/WIKI_SYSTEM_CALLS.md).
 
-### Key Characteristics
-- **Single Data Type**: Everything is a machine "word"
-- **Configurable Word Size**: `--word=host` (64-bit), `--word=16` (PDP-11), `--word=32`
-- **Simple Syntax**: Minimalist design with powerful operators
-- **Systems Language**: Designed for Unix development
-- **Type-Free**: No type declarations or type checking
-- **Compact**: Extremely concise source code
+## Examples and development
 
----
+- [Examples](https://github.com/frankischilling/bcc/wiki/WIKI_EXAMPLES.md), including [runnable strict programs](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/examples/b72/README.md).
+- [Tests](https://github.com/frankischilling/bcc/wiki/WIKI_TESTS.md) and [all backend test commands](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/docs/testing.md).
+- [Architecture](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/docs/architecture.md).
+- [Assembly-source build](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/asm/README.md).
+- [B-written bootstrap](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/bootstrap/README.md).
+- [Native PDP-11 build](https://github.com/frankischilling/bcc/blob/d888b7328d08523c21284d44f5e2b3d5a859f2bd/pdp-11/bcc-pdp/README.md).
 
-## Documentation
-
-### [Language Reference](B_LANGUAGE.md)
-Complete guide to B syntax, operators, and features
-- [Data Types & Literals](WIKI_DATA_TYPES.md)
-- [Control Structures](WIKI_CONTROL_STRUCTURES.md)
-- [Functions](WIKI_FUNCTIONS.md)
-- [Arrays & Pointers](WIKI_ARRAYS_POINTERS.md)
-
-### [Runtime Library](WIKI_RUNTIME_LIBRARY.md)
-The complete `libb.a` standard library:
-- [I/O Functions](WIKI_IO_FUNCTIONS.md)
-- [String Operations](WIKI_STRING_OPERATIONS.md)
-- [File I/O](WIKI_FILE_IO.md)
-- [System Calls](WIKI_SYSTEM_CALLS.md)
-
-
-### [Examples](WIKI_EXAMPLES.md)
-- Hello World
-- Factorial Function
-- Character Processing
-- Array Operations
-
----
-
-## Implementation
-
-### [BCC Compiler](../README.md)
-Faithful B compiler implementation in C99
-- **Features**: Complete B language support
-- **Build Instructions**: How to compile BCC
-- **Usage**: Command-line options and examples
-- **Technical Details**: Compiler architecture
-
-### Historical Implementations
-- **Original B (1969)**: PDP-11, early Unix development
-- **B on Honeywell (1973)**: Ported to GCOS systems
-- **Modern Ports**: Various retrocomputing projects
-
----
-
-## Learn B
-
-### Beginner Resources
-- **[B Tutorial](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/btut.pdf)** - Original Bell Labs tutorial
-- **[Language Reference Manual](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)** - Complete specification
-- **[Examples](B_LANGUAGE.md#examples)** - Working code samples
-
-### Advanced Topics
-- **[Memory Model](B_LANGUAGE.md#memory-model)** - Word addressing and pointers
-- **[Arithmetic Semantics](B_LANGUAGE.md#arithmetic-semantics)** - 16-bit wraparound behavior
-- **[Historical Context](B_LANGUAGE.md#historical-context)** - Evolution and influence
-
-### Reference Materials
-- **[Unix v1 Manual](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/man71.pdf)** - Original documentation
-- **[Users' Reference (1972)](https://www.bell-labs.com/usr/dmr/www/kbman.html)** - Ken Thompson's manual
-- **[CSTR #8](https://www.bell-labs.com/usr/dmr/www/cstr8.pdf)** - B on Honeywell systems
-
----
-
-## Tools & Resources
-
-### Compilers
-- **[BCC](../README.md)** - Modern B compiler in C99
-- **[aap/b](https://github.com/aap/b)** - B compiler for historical Unix systems
-- **Original B** - PDP-11 assembler implementation (1969)
-
-### Development Environment
-```bash
-# Using BCC (modern)
-./bcc program.b -o program
-./program
-
-# Cross-compilation for historical systems
-# (See BCC documentation for details)
-```
-
-### Testing & Debugging
-- **[Test Suite](WIKI_TESTS.md)** - Comprehensive test framework
-- **Built-in Debuggers**: `--dump-tokens`, `--dump-ast`, `--dump-c`
-- **Error Messages**: Historic 2-letter codes or verbose output
-
----
-
-## Historical Significance
-
-### The B Family Tree
-```
-BCPL (1967)
-    ↓
-    B (1969)
-    ↓
-    C (1974)
-    ↓
-    C++ (1983)
-    ↓
-    Modern Languages
-```
-
-### Key Innovations
-- **Single Data Type**: Simplified compilation and runtime
-- **Word Addressing**: Efficient for PDP-11 architecture
-- **Compact Operators**: `=+`, `=-` instead of `+=`, `-=`
-- **Systems Integration**: Direct Unix system call access
-
-### Legacy & Influence
-B directly shaped C's design philosophy:
-- Minimalist syntax
-- Powerful operators
-- Systems programming focus
-- Type system evolution
-
----
-
-## Community & Resources
-
-### Online Communities
-- **Unix Heritage Society**: Historical Unix documentation
-- **Retrocomputing Forums**: PDP-11 and early Unix discussions
-- **Compilers Mailing Lists**: Language implementation discussions
-
-### Related Projects
-- **[BCC Compiler](../README.md)** - Modern B implementation
-- **[Historical Unix](https://www.tuhs.org/)** - Unix v1-v7 source code
-- **[PDP-11 Emulation](https://simh.trailing-edge.com/)** - Hardware simulation
-
-### Contributing
-Found an error? Have additional examples? Want to improve the documentation?
-
-**Contribute to BCC**: [GitHub Repository](https://github.com/frankischilling/bcc/)
-
----
-
-## Quick Reference
-
-### Basic Program Structure
-```b
-// Global variable
-counter 0;
-
-// Function definition
-main() {
-    auto local_var;
-    // statements...
-}
-```
-
-### Common Patterns
-```b
-// Loop with counter
-auto i = 0;
-while (i < 10) {
-    // do something
-    i =+ 1;
-}
-
-// String processing
-auto str[100];
-lchar(str, 0, 'h'); lchar(str, 1, 'i'); lchar(str, 2, '*e');
-
-// Function call
-result = my_function(arg1, arg2);
-```
-
-### Operator Quick Reference
-```b
-// Assignment operators
-x =+ 5;    // x += 5
-x =- 3;    // x -= 3
-x =* 2;    // x *= 2
-x =/ 4;    // x /= 4
-
-// Relational assignments
-x =< y;    // x = (x < y)
-x => y;    // x = (x > y)
-```
-
----
-
----
-
-**Ready to explore the B programming language?** Choose a topic above to get started!
-
-**Last Updated**: January 21, 2026
-**Version**: B Language Specification (1969)
-**Maintained by**: BCC Project
+The chapter examples are executed by the documentation test. Claims about
+language rules, host emulation, and original Unix behavior are kept separate;
+a green build is not proof that the whole implementation is bug-free.
