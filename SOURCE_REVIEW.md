@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 1d0ad9f](https://github.com/frankischilling/bcc/tree/1d0ad9f7712c50646df4cbc93988df1c0b2f4e71).
+Implementation notes reflect [revision e53cee8](https://github.com/frankischilling/bcc/tree/e53cee8721b00fbf8d3af12375ccd9f7abc25db4).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -797,6 +797,13 @@ each function. New cross-backend tests check use-before-declaration,
 function-local declarations, saved function values, local shadowing, and
 declaration conflicts. Broader regression checks remain necessary; these
 cases do not establish complete language conformance.
+
+Private-pseudoterminal tests exposed null-buffer crashes in host `gtty` and
+`stty`. Both runtime layouts now reject a null buffer before dereferencing
+it. The checks preserve the terminal settings, verify the three-word output
+boundary, and retain missing-argument diagnostics. This is a buffer-safety
+fix, not the still-missing translation from host termios fields to the
+historical DC11 register layout.
 
 ## Reference inventory
 
