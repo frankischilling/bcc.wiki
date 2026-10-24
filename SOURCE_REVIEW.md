@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision ed04997](https://github.com/frankischilling/bcc/tree/ed04997626f51df9c0382d1f418ea0026d05090c).
+Implementation notes reflect [revision 1d0ad9f](https://github.com/frankischilling/bcc/tree/1d0ad9f7712c50646df4cbc93988df1c0b2f4e71).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -784,6 +784,19 @@ and `n 1x` silently became constants. Boundary tests retain both -32768 and
 32767, including leading zeros, while rejecting missing digits, junk, and
 out-of-range values. This validates the compiler's internal format; it does
 not change B's separately documented wrapping literal scanner.
+
+A separate scope audit against sections 6.1 and 6.3 found that all three
+implementations made top-level data definitions visible inside functions
+without `extrn`. The native resolver also rejected a local label sharing a
+name with an otherwise undeclared external object. The manual requires an
+external declaration before first use in each function; an unbound internal
+name must instead resolve to a label. Bare-call inference remains a documented
+compatibility exception, and a function's own name is available for recursion.
+Strict lookup now separates those linkage definitions from declarations in
+each function. New cross-backend tests check use-before-declaration,
+function-local declarations, saved function values, local shadowing, and
+declaration conflicts. Broader regression checks remain necessary; these
+cases do not establish complete language conformance.
 
 ## Reference inventory
 
