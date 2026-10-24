@@ -1,6 +1,6 @@
 # Words and literals
 
-Implementation notes reflect [revision d888b73](https://github.com/frankischilling/bcc/tree/d888b7328d08523c21284d44f5e2b3d5a859f2bd). These changes are being reviewed in [PR #1](https://github.com/frankischilling/bcc/pull/1); this page does not claim they are merged.
+Implementation notes reflect [revision d888b73](https://github.com/frankischilling/bcc/tree/d888b7328d08523c21284d44f5e2b3d5a859f2bd).
 
 B has no declared integer, character, pointer, or Boolean types. It uses
 words, interpreted by each operation. Zero is false in a condition;
