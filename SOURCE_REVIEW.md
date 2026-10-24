@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 3620475](https://github.com/frankischilling/bcc/tree/3620475b8095db44d0570f8cd0def4351ac539d6).
+Implementation notes reflect [revision 0410e8d](https://github.com/frankischilling/bcc/tree/0410e8dad9e8d62c24179fb97e6f1de2dbfa2f4e).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -760,6 +760,13 @@ instead of zero. Empty native calls now reserve an unused zero word; direct
 and function-value `exit()` calls terminate with zero in that observer, while
 an explicit status remains intact. This is not a claim that the original V1
 kernel reports modern process exit status.
+
+A full-system regression also showed that the runner could mistake program
+output containing `# ` for the shell prompt and stop before the program
+finished. It now waits for a fresh shell-generated completion marker. Separate
+protocol tests and kernel fixtures check prompt-like text, empty output, and
+output without a final newline. These remain text-console checks, not a
+replacement for byte-exact file verification.
 
 ## Reference inventory
 
