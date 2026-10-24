@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 3cd8250](https://github.com/frankischilling/bcc/tree/3cd825045678409c6f3ea39ccf48e116ec56e3eb).
+Implementation notes reflect [revision 8922c93](https://github.com/frankischilling/bcc/tree/8922c934ee5912fb20d4f6d941d0116c0dcd4324).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -823,6 +823,16 @@ and branches into or out of the body do not remove another word. Tests cover
 32 cases in each of two nested switches, long bodies, repeated escapes,
 no match, fall-through, and negative case constants. These are implementation
 corrections to the control-flow rules, not new B syntax.
+
+A seed-toolchain check showed that the historical C driver can leave an
+`a.out` after the linker reports an unresolved symbol. Checking for a fresh
+file was therefore not enough. Native builds now require the expected clean
+progress output, a complete executable image, and room for arguments and
+stack. Tests reject unresolved symbols, malformed C, oversized images, and
+stale output. The in-system rebuild checks compiler diagnostics too, before
+comparing and installing the result. This closes a validation gap; it does
+not turn the C-written compiler into a B-written one. The
+[bootstrap goals](https://github.com/frankischilling/bcc/wiki/BOOTSTRAP) describe that separate work.
 
 ## Reference inventory
 
