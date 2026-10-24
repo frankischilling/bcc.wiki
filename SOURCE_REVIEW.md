@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision aeaf0eb](https://github.com/frankischilling/bcc/tree/aeaf0eb193d02b6f950f7a6eab862dcd0c542f73).
+Implementation notes reflect [revision ed04997](https://github.com/frankischilling/bcc/tree/ed04997626f51df9c0382d1f418ea0026d05090c).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -777,6 +777,13 @@ and intermediate-record scanners had the same error: a failed read could
 accept a truncated unit or record. Fault-injection tests compile the actual
 scanners with a controlled read routine and distinguish initial and mid-input
 errors from ordinary EOF.
+
+The native intermediate-code reader now checks signed decimal fields before
+arithmetic can wrap. Previously, malformed records such as `n 65536`, `n -`,
+and `n 1x` silently became constants. Boundary tests retain both -32768 and
+32767, including leading zeros, while rejecting missing digits, junk, and
+out-of-range values. This validates the compiler's internal format; it does
+not change B's separately documented wrapping literal scanner.
 
 ## Reference inventory
 
