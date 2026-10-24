@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision 8922c93](https://github.com/frankischilling/bcc/tree/8922c934ee5912fb20d4f6d941d0116c0dcd4324).
+Implementation notes reflect [revision aa3655b](https://github.com/frankischilling/bcc/tree/aa3655bad007c19ce64fea38162d89882b8b7aca).
 
 For reviewed primary-source findings, dialect distinctions, and access limits,
 see the [historical source review](https://github.com/frankischilling/bcc/wiki/SOURCE_REVIEW).
@@ -74,7 +74,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF
@@ -219,6 +219,11 @@ examples, not complete historical equivalence.
 Internal label storage now follows section 6.3 across the three backends:
 cells are function-local, writable, and retained between invocations. Tests
 exercise their addresses and both bare and computed branches after mutation.
+Host and bootstrap label values are distinct across functions and translation
+units, rather than restarting at 1 in every function. Their computed branches
+evaluate the target once and reject values from another function, as required
+by section 5.5. The tokens are internal representations, not executable host
+addresses.
 The host library also exposes the section 8 spelling `mkdir`; `makdir` remains
 an alias. The bootstrap accepts the historical zero-argument `exit()` call
 and separates source-defined function and data symbols from host C declarations.

@@ -1,9 +1,11 @@
 # Building BCC with B
 
-Implementation notes reflect [revision 8922c93](https://github.com/frankischilling/bcc/tree/8922c934ee5912fb20d4f6d941d0116c0dcd4324).
+Implementation notes reflect [revision aa3655b](https://github.com/frankischilling/bcc/tree/aa3655bad007c19ce64fea38162d89882b8b7aca).
 
-The goal is a B-written compiler toolchain that can rebuild itself without
-calling GCC or GNU binutils after the seed stage. The native PDP-11 path
+The goal is a compiler toolchain maintained in B that can rebuild itself
+without a C compiler, GNU binutils, or another external compiler or assembler
+after the seed stage. This includes the compiler, bootstrap compiler, runtime,
+and executable-building tools. The native PDP-11 path
 must perform its B-to-B rebuild on the PDP-11, not merely produce a binary
 on a modern host.
 
@@ -12,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/8922c934ee5912fb20d4f6d941d0116c0dcd4324/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/aa3655bad007c19ce64fea38162d89882b8b7aca/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -51,7 +53,9 @@ A self-contained host path needs:
    C runtime cannot be hidden behind a claim of toolchain independence.
 4. A B-written assembler/linker or image writer. The bccasm path must be
    reproducible from B-maintained sources, rather than continuing to depend
-   on snapshots regenerated from C with GCC.
+   on snapshots regenerated from C with GCC. A candidate design for bccasm
+   is a generated assembly form of the B compiler, assembled by the B-written
+   toolchain. It remains a design to implement and test, not an existing path.
 
 The existing C and assembly-source builds remain useful seeds and comparison
 implementations during this work. A native-output prototype that cannot yet
@@ -79,10 +83,13 @@ A literal translation of the early C files is not sufficient:
 
 The eventual B-written passes and driver must rebuild their own B sources
 inside the restored system. Keeping the historical assembler is a possible
-transition; it is not GNU binutils, but it is still an external tool. A fully
-self-contained image-construction path would need a B-written assembler or
-a direct native executable writer too. Any remaining target-specific glue
-must be stated explicitly.
+transition; it is not GNU binutils, but it is still an external tool. It is
+not the final goal. The completed path needs a B-written assembler or a
+direct native executable writer too, together with a B-written runtime.
+Target-specific instruction sequences must be produced by the B toolchain;
+a permanent C or handwritten assembly implementation is not the intended
+endpoint. The seed may contain those languages, but its role and the point
+where it is no longer used must be recorded.
 
 ## Completion checks
 

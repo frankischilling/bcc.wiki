@@ -1,6 +1,6 @@
 # Runtime library
 
-Implementation notes reflect [revision 8922c93](https://github.com/frankischilling/bcc/tree/8922c934ee5912fb20d4f6d941d0116c0dcd4324).
+Implementation notes reflect [revision aa3655b](https://github.com/frankischilling/bcc/tree/aa3655bad007c19ce64fea38162d89882b8b7aca).
 
 The host compiler uses `lib/libb.c` and its private headers, either linked
 with generated C or embedded by `--inline-runtime`. It does not ship a
@@ -29,15 +29,15 @@ Host additions include `alloc`, `free`, `abort`, `system`, `usleep`, `argc`,
 function-style `argv(i)`, `print`, `putnum`, `flush`,
 `openr`, `openw`, `reread`, and `callf`. Do not assume the native compiler
 implements every host helper. The host ABI declarations are in
-[`libb.h`](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/lib/libb.h), and source-name binding is in
-[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/src/emitter.c).
+[`libb.h`](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/lib/libb.h), and source-name binding is in
+[`src/emitter.c`](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/src/emitter.c).
 
 ## Writable library bindings
 
 A program can supply its own function or data cell for a library name.
 Formatting follows those bindings when it calls `char`, `putchar`, and
 `printn`; line input follows `getchar` and `lchar`. Changing a supplied cell
-also changes later callbacks. See the [output-capture example](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/examples/b72/library_capture.b).
+also changes later callbacks. See the [output-capture example](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/examples/b72/library_capture.b).
 Host calls and function values resolve supplied library definitions even
 when the provider was compiled into a separate object. Ordinary separate
 B-object linking still requires strict mode when a name is not a known
@@ -47,7 +47,7 @@ The host and bootstrap also give runtime-owned functions writable cells.
 You can save `putchar`, replace it through its name or `&putchar`, and restore
 it without defining a replacement cell in the source. Saved function values
 continue to call the original body. Cells and input/output state are shared
-across inline-runtime modules. See the [save-and-restore example](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/examples/b72/library_cells.b).
+across inline-runtime modules. See the [save-and-restore example](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/examples/b72/library_cells.b).
 
 Built-in calls use the actual B argument count. Fixed-arity helpers ignore
 extra arguments after evaluating them; missing required arguments produce a
@@ -159,9 +159,12 @@ control-word layout. Native wrappers call the restored kernel, while the
 fast emulator stubs tty operations. Test tty behavior in the full system;
 do not infer it from a fast test passing.
 
-Host `intr(on)` changes SIGINT handling. It is not an implementation of
-arbitrary historical interrupt handlers. Programs that alter terminal
-settings must save and restore them, including on error paths.
+Host `intr(0)` ignores SIGINT and `intr(1)` restores its default termination
+behavior, matching the two special values in the historical syscall.
+Historical location-based interrupt handlers are not implemented on the
+host: other arguments return -1 without changing the current disposition.
+Programs that alter terminal settings must save and restore them, including
+on error paths.
 
 ## Allocation and interoperability
 
@@ -177,7 +180,7 @@ raising a recoverable B exception.
 Fortran or GMAP calling convention. It resolves selected shims and dynamic
 symbols using the host ABI. `B_CALLF_LIB` selects an optional shared library;
 any library loaded this way executes native code in the program's process.
-See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/lib/libb.c) for dispatch, argument conversion, and
+See [`lib/libb.c`](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/lib/libb.c) for dispatch, argument conversion, and
 supported built-in shims before defining an external wrapper. No arbitrary
 foreign ABI or floating-point argument convention is promised. Arguments are
 converted from B addresses to host pointers, not passed as scalar numbers.
@@ -193,5 +196,5 @@ runtime helpers.
 Return conventions are per function, not a universal zero/success rule.
 In particular, printing and string helpers should not be used as reliable
 I/O error reporting. See the [conformance notes](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE)
-for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/8922c934ee5912fb20d4f6d941d0116c0dcd4324/docs/testing.md) for
+for remaining differences and the [testing guide](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/docs/testing.md) for
 checks that distinguish host behavior from real-kernel behavior.
