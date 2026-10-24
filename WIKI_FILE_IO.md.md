@@ -1,6 +1,6 @@
 # File I/O
 
-Implementation notes reflect [revision 0410e8d](https://github.com/frankischilling/bcc/tree/0410e8dad9e8d62c24179fb97e6f1de2dbfa2f4e).
+Implementation notes reflect [revision aeaf0eb](https://github.com/frankischilling/bcc/tree/aeaf0eb193d02b6f950f7a6eab862dcd0c542f73).
 
 Descriptor operations use byte counts, even though B pointers count words
 in strict mode. A successful short read or write is possible; callers that

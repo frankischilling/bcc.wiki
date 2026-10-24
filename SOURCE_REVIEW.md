@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 0410e8d](https://github.com/frankischilling/bcc/tree/0410e8dad9e8d62c24179fb97e6f1de2dbfa2f4e).
+Implementation notes reflect [revision aeaf0eb](https://github.com/frankischilling/bcc/tree/aeaf0eb193d02b6f950f7a6eab862dcd0c542f73).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -767,6 +767,16 @@ finished. It now waits for a fresh shell-generated completion marker. Separate
 protocol tests and kernel fixtures check prompt-like text, empty output, and
 output without a final newline. These remain text-console checks, not a
 replacement for byte-exact file verification.
+
+The B-written bootstrap also treated a negative source-read result as end of
+file. On the host, opening a directory as source could therefore succeed and
+emit an empty C translation unit. Read errors now fail before parsing. All
+three bootstrap stages test the error separately from missing files, valid
+source, and genuinely empty source in both syntax modes. The native source
+and intermediate-record scanners had the same error: a failed read could
+accept a truncated unit or record. Fault-injection tests compile the actual
+scanners with a controlled read routine and distinguish initial and mid-input
+errors from ordinary EOF.
 
 ## Reference inventory
 
