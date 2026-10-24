@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision 4ad1801](https://github.com/frankischilling/bcc/tree/4ad1801ae8c031bde6d20f3a3b6dcded006b016a).
+Implementation notes reflect [revision 95bbec4](https://github.com/frankischilling/bcc/tree/95bbec4029c478e5893e05773c03e84545318f54).
 
 For reviewed primary-source findings, dialect distinctions, and access limits,
 see the [historical source review](https://github.com/frankischilling/bcc/wiki/SOURCE_REVIEW).
@@ -74,7 +74,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/4ad1801ae8c031bde6d20f3a3b6dcded006b016a/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/95bbec4029c478e5893e05773c03e84545318f54/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF
