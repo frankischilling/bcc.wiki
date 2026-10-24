@@ -1,6 +1,6 @@
 # Packed strings
 
-Implementation notes reflect [revision f9890a7](https://github.com/frankischilling/bcc/tree/f9890a706e2d627e3abb9c27f6ed2d4e4b27b73e).
+Implementation notes reflect [revision 876c61e](https://github.com/frankischilling/bcc/tree/876c61e2d118b537accc7d65549dc7705b8f83e9).
 
 B strings are packed bytes terminated by character 004. `char(s,i)` reads
 byte `i`, and `lchar(s,i,c)` replaces that byte. Indexes begin at zero.

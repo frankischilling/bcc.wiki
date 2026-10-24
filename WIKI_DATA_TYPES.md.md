@@ -1,6 +1,6 @@
 # Words and literals
 
-Implementation notes reflect [revision f9890a7](https://github.com/frankischilling/bcc/tree/f9890a706e2d627e3abb9c27f6ed2d4e4b27b73e).
+Implementation notes reflect [revision 876c61e](https://github.com/frankischilling/bcc/tree/876c61e2d118b537accc7d65549dc7705b8f83e9).
 
 B has no declared integer, character, pointer, or Boolean types. It uses
 words, interpreted by each operation. Zero is false in a condition;
@@ -9,7 +9,7 @@ nonzero is true. Relational operations produce zero or one.
 The PDP-11 compiler uses 16-bit words. Host BCC supports `--word=host`,
 `--word=16`, and `--word=32`; the B-written bootstrap currently uses
 host-sized storage only. Choosing strict syntax does not by itself select
-16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/f9890a706e2d627e3abb9c27f6ed2d4e4b27b73e/docs/cli.md) and
+16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/876c61e2d118b537accc7d65549dc7705b8f83e9/docs/cli.md) and
 [addressing limits](https://github.com/frankischilling/bcc/wiki/WIKI_ARRAYS_POINTERS.md).
 
 ## Numbers
@@ -18,7 +18,11 @@ Decimal constants have no prefix. A leading zero selects octal: `010` is
 eight. A negative value uses unary minus, as in `-17`. Hexadecimal `0x`
 constants are a host compatibility extension, not B72 syntax.
 
-BCC defines wrapping behavior for its selected arithmetic word modes.
+BCC wraps arithmetic at the selected width, including host-sized words and
+the bootstrap. Both shifts fill vacated bits with zero; a right shift does
+not preserve a negative operand's sign bit. Arithmetic results remain signed
+words for comparisons. Increment, decrement, and compound assignment evaluate
+the destination once. A shift by exactly the word width produces zero.
 Do not mistake every tested edge case for a historical language guarantee:
 Thompson's reference leaves some negative division/remainder and
 out-of-range shift cases undefined. In particular, portable programs should
