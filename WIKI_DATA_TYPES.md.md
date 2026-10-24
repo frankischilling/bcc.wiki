@@ -1,6 +1,6 @@
 # Words and literals
 
-Implementation notes reflect [revision e084a0c](https://github.com/frankischilling/bcc/tree/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c).
+Implementation notes reflect [revision bc2c9f9](https://github.com/frankischilling/bcc/tree/bc2c9f982c1c50dbe8b644232d1e15e8dd250eb0).
 
 B has no declared integer, character, pointer, or Boolean types. It uses
 words, interpreted by each operation. Zero is false in a condition;
@@ -9,13 +9,25 @@ nonzero is true. Relational operations produce zero or one.
 The PDP-11 compiler uses 16-bit words. Host BCC supports `--word=host`,
 `--word=16`, and `--word=32`; the B-written bootstrap currently uses
 host-sized storage only. Choosing strict syntax does not by itself select
-16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/e084a0c48e7257aac56d99aa81ed1e0e06ac9e0c/docs/cli.md) and
+16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/bc2c9f982c1c50dbe8b644232d1e15e8dd250eb0/docs/cli.md) and
 [addressing limits](https://github.com/frankischilling/bcc/wiki/WIKI_ARRAYS_POINTERS.md).
+
+## Names
+
+A B72 name has at most eight characters. Its first character is a letter,
+underscore, or ASCII backspace (byte 8); later characters can also be digits.
+Backspace is part of the name, not an instruction to erase the preceding byte.
+Different byte sequences remain different names. The compiler encodes these
+names for the host toolchain without exposing control bytes as C identifiers.
+
+The original scan states this alphabet in
+[section 2.2](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.pdf#page=7).
 
 ## Numbers
 
 Decimal constants have no prefix. A leading zero selects octal: `010` is
-eight. A negative value uses unary minus, as in `-17`. Hexadecimal `0x`
+eight. The historical scanner also accepts digits 8 and 9 while accumulating
+in base eight: `09` is 9, and `018` is 16. A negative value uses unary minus, as in `-17`. Hexadecimal `0x`
 constants are a host compatibility extension, not B72 syntax.
 
 BCC wraps arithmetic at the selected width, including host-sized words and
