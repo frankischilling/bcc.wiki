@@ -1,6 +1,6 @@
 # Building BCC with B
 
-Implementation notes reflect [revision aa3655b](https://github.com/frankischilling/bcc/tree/aa3655bad007c19ce64fea38162d89882b8b7aca).
+Implementation notes reflect [revision 4b4344d](https://github.com/frankischilling/bcc/tree/4b4344df7f6c946da0466570511ef20816a6fbf5).
 
 The goal is a compiler toolchain maintained in B that can rebuild itself
 without a C compiler, GNU binutils, or another external compiler or assembler
@@ -14,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/aa3655bad007c19ce64fea38162d89882b8b7aca/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/4b4344df7f6c946da0466570511ef20816a6fbf5/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/aa3655bad007c19ce64fea38162d89882b8b7aca/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -90,6 +90,32 @@ Target-specific instruction sequences must be produced by the B toolchain;
 a permanent C or handwritten assembly implementation is not the intended
 endpoint. The seed may contain those languages, but its role and the point
 where it is no longer used must be recorded.
+
+## B resolver experiment
+
+[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/pdp-11/bcc-pdp/bootstrap/README.md) contains
+an experimental B-written resolver. Its output, diagnostics, and success or
+failure agree with the native C resolver in 363 host-side comparisons across
+the 16-bit, 32-bit, and host-word models. The frontend rejects another 23
+fixtures before they reach the resolver; those are reported separately.
+
+The shared B-written record reader and I/O helpers also compile and run
+inside Unix V1. Their kernel test checks file creation, record parsing,
+`-32768`, EOF, and exact output. This establishes that those components run
+on the target, not that the complete resolver fits there.
+
+Memory is still the blocker for the complete pass. One reduced-runtime
+assembly experiment occupied 24,808 bytes before allowing for its stack,
+above the 16,384-byte process limit. That experiment is not the installed
+compiler. The direct native backend needs either much smaller passes or a
+more compact execution representation before this port can replace `b01`.
+An eight-operation B-written paging experiment now runs inside Unix V1.
+It counts to 1,000 and fetches an instruction operand across a 512-byte code
+page boundary. Its complete test image, including its fixture writer and
+linked runtime, occupies 10,786 bytes. Calls, local frames, the remaining
+operators, and the instruction encoder still need implementation. This
+makes paged compact code a candidate for further work, not an established
+compiler bootstrap.
 
 ## Completion checks
 
