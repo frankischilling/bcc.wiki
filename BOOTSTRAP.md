@@ -1,6 +1,6 @@
 # Building BCC with B
 
-Implementation notes reflect [revision 4b9802b](https://github.com/frankischilling/bcc/tree/4b9802bcae1dda97cdc918588e93506d93913ac8).
+Implementation notes reflect [revision bfcac81](https://github.com/frankischilling/bcc/tree/bfcac8158cc05a6aa86ce6b4682110e234590551).
 
 The goal is a compiler toolchain maintained in B that can rebuild itself
 without a C compiler, GNU binutils, or another external compiler or assembler
@@ -14,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/4b9802bcae1dda97cdc918588e93506d93913ac8/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/bfcac8158cc05a6aa86ce6b4682110e234590551/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -99,7 +99,7 @@ where it is no longer used must be recorded.
 
 ## B resolver experiment
 
-[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/pdp-11/bcc-pdp/bootstrap/README.md) contains
+[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/bootstrap/README.md) contains
 an experimental B-written resolver. Its output, diagnostics, and success or
 failure agree with the native C resolver in 381 host-side comparisons across
 the 16-bit, 32-bit, and host-word models. The frontend rejects another 21
@@ -118,7 +118,7 @@ The small eight-operation paging example remains an independent kernel
 check. It counts to 1,000, crosses a code-page boundary, and checks its last
 reserved data cell. It does not implement the full instruction set.
 
-The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/pdp-11/bcc-pdp/bootstrap/vm/README.md)
+The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/bootstrap/vm/README.md)
 adds call frames, operators, paged data, primitive I/O, and argument startup.
 It runs the B-written resolver inside Unix V1, with the harness comparing
 the resulting file bytes against the C-written pass. The engine uses eight
@@ -150,7 +150,7 @@ they are not native executable sizes. The instruction limit is 32,700 words, bel
 addresses. The encoder's initial data leaves 390 heap words for arguments
 and frames, so changes still need explicit memory checks.
 
-A [B-written native code generator](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/pdp-11/bcc-pdp/bootstrap/codegen/README.md)
+A [B-written native code generator](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/bootstrap/codegen/README.md)
 also emits the native pass's assembly. The B frontend, resolver, and this
 code generator have reproduced the execution engine's native bytes through
 the historical assembler and image converter. That check used the native
