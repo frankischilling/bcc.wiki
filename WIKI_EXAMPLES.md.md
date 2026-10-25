@@ -1,6 +1,6 @@
 # Examples
 
-Implementation notes reflect [revision bfcac81](https://github.com/frankischilling/bcc/tree/bfcac8158cc05a6aa86ce6b4682110e234590551).
+Implementation notes reflect [revision 360309f](https://github.com/frankischilling/bcc/tree/360309f4a3f733fff4ddfed2d6b6471782fd2ec4).
 
 The chapter examples are complete programs with checked output:
 
@@ -21,14 +21,14 @@ mode, pointer mode, and runtime layout.
 
 ## Downloadable strict examples
 
-[`examples/b72/`](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/examples/b72/README.md) contains runnable sources for
+[`examples/b72/`](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/examples/b72/README.md) contains runnable sources for
 formatting, directory creation, and persistent label cells. The same example
 checker runs these files as well as the chapter examples. Directory creation
 runs in a fresh temporary directory during tests.
 
 ## Repository examples
 
-The [`examples/`](https://github.com/frankischilling/bcc/tree/bfcac8158cc05a6aa86ce6b4682110e234590551/examples) directory also contains larger programs:
+The [`examples/`](https://github.com/frankischilling/bcc/tree/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/examples) directory also contains larger programs:
 `euclid.b`, `sieve.b`, `binary_search.b`, `hanoi.b`, `string_bytes.b`,
 `digit_histogram.b`, `mandelbrot.b`, and `brainfuck.b`, among others.
 These are project examples, not transcriptions certified as strict PDP-11 B.

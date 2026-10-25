@@ -1,6 +1,6 @@
 # Building BCC with B
 
-Implementation notes reflect [revision bfcac81](https://github.com/frankischilling/bcc/tree/bfcac8158cc05a6aa86ce6b4682110e234590551).
+Implementation notes reflect [revision 360309f](https://github.com/frankischilling/bcc/tree/360309f4a3f733fff4ddfed2d6b6471782fd2ec4).
 
 The goal is a compiler toolchain maintained in B that can rebuild itself
 without a C compiler, GNU binutils, or another external compiler or assembler
@@ -14,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/bfcac8158cc05a6aa86ce6b4682110e234590551/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -99,7 +99,7 @@ where it is no longer used must be recorded.
 
 ## B resolver experiment
 
-[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/bootstrap/README.md) contains
+[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/pdp-11/bcc-pdp/bootstrap/README.md) contains
 an experimental B-written resolver. Its output, diagnostics, and success or
 failure agree with the native C resolver in 381 host-side comparisons across
 the 16-bit, 32-bit, and host-word models. The frontend rejects another 21
@@ -118,7 +118,7 @@ The small eight-operation paging example remains an independent kernel
 check. It counts to 1,000, crosses a code-page boundary, and checks its last
 reserved data cell. It does not implement the full instruction set.
 
-The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/bootstrap/vm/README.md)
+The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/pdp-11/bcc-pdp/bootstrap/vm/README.md)
 adds call frames, operators, paged data, primitive I/O, and argument startup.
 It runs the B-written resolver inside Unix V1, with the harness comparing
 the resulting file bytes against the C-written pass. The engine uses eight
@@ -141,7 +141,7 @@ and compares the resulting instruction image with the seed image. This is
 not a native executable rebuild: the engine, primitive runtime, and test
 driver still have external dependencies. File-descriptor virtualization,
 temporary-file ownership, a complete runtime, host native instruction
-generation, and independent executable construction remain unfinished.
+generation, and a complete independent build driver remain unfinished.
 
 The frontend image contains 15,119 instruction-file words and 1,404 initial
 data words. The encoder image contains 17,305 instruction-file words and
@@ -150,13 +150,28 @@ they are not native executable sizes. The instruction limit is 32,700 words, bel
 addresses. The encoder's initial data leaves 390 heap words for arguments
 and frames, so changes still need explicit memory checks.
 
-A [B-written native code generator](https://github.com/frankischilling/bcc/blob/bfcac8158cc05a6aa86ce6b4682110e234590551/pdp-11/bcc-pdp/bootstrap/codegen/README.md)
+A [B-written native code generator](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/pdp-11/bcc-pdp/bootstrap/codegen/README.md)
 also emits the native pass's assembly. The B frontend, resolver, and this
 code generator have reproduced the execution engine's native bytes through
 the historical assembler and image converter. That check used the native
 application emulator. A separate Unix V1 check compares this generator's
 assembly for a smaller program with globals, a call, and a computed goto.
-Neither check removes the assembler or runtime-assembly dependency.
+Those checks retain the assembler and runtime assembly.
+
+A [B-written native image writer](https://github.com/frankischilling/bcc/blob/360309f4a3f733fff4ddfed2d6b6471782fd2ec4/pdp-11/bcc-pdp/bootstrap/image/README.md)
+now accepts the backend's selected assembly files and writes a fixed-origin
+Unix V1 executable directly. Its output path does not call an assembler,
+linker, or Python image converter. Comparison tests keep the historical
+assembler as an independent reference, rather than using it to construct
+the B writer's output.
+
+A kernel component check runs the writer inside Unix V1, checks its output
+bytes and native execute permission, then runs the saved executable in a
+second boot. Runtime selection and the verification launcher still use
+external helpers. The writer is not a general relocatable assembler, and
+it is not installed in place of the existing compiler driver. This removes
+one construction dependency for supported inputs, not all bootstrap
+dependencies.
 
 The B frontend does not reproduce the C seed's physical-stack exhaustion
 diagnostic. The encoder expects resolved compiler records and is not a
