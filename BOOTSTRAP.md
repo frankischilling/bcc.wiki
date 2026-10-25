@@ -1,6 +1,6 @@
 # Building BCC with B
 
-Implementation notes reflect [revision 72d63ce](https://github.com/frankischilling/bcc/tree/72d63ce0a70cd9e442c272010088fecc010a8aca).
+Implementation notes reflect [revision a033cb5](https://github.com/frankischilling/bcc/tree/a033cb599390af48453870663ce9dcce974f87b3).
 
 The goal is a compiler toolchain maintained in B that can rebuild itself
 without a C compiler, GNU binutils, or another external compiler or assembler
@@ -14,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/72d63ce0a70cd9e442c272010088fecc010a8aca/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/a033cb599390af48453870663ce9dcce974f87b3/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/72d63ce0a70cd9e442c272010088fecc010a8aca/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/a033cb599390af48453870663ce9dcce974f87b3/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/72d63ce0a70cd9e442c272010088fecc010a8aca/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/a033cb599390af48453870663ce9dcce974f87b3/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/72d63ce0a70cd9e442c272010088fecc010a8aca/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/a033cb599390af48453870663ce9dcce974f87b3/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -99,10 +99,10 @@ where it is no longer used must be recorded.
 
 ## B resolver experiment
 
-[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/72d63ce0a70cd9e442c272010088fecc010a8aca/pdp-11/bcc-pdp/bootstrap/README.md) contains
+[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/a033cb599390af48453870663ce9dcce974f87b3/pdp-11/bcc-pdp/bootstrap/README.md) contains
 an experimental B-written resolver. Its output, diagnostics, and success or
-failure agree with the native C resolver in 372 host-side comparisons across
-the 16-bit, 32-bit, and host-word models. The frontend rejects another 23
+failure agree with the native C resolver in 381 host-side comparisons across
+the 16-bit, 32-bit, and host-word models. The frontend rejects another 21
 fixtures before they reach the resolver; those are reported separately.
 
 The shared B-written record reader and I/O helpers also compile and run
@@ -118,11 +118,11 @@ The small eight-operation paging example remains an independent kernel
 check. It counts to 1,000, crosses a code-page boundary, and checks its last
 reserved data cell. It does not implement the full instruction set.
 
-The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/72d63ce0a70cd9e442c272010088fecc010a8aca/pdp-11/bcc-pdp/bootstrap/vm/README.md)
+The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/a033cb599390af48453870663ce9dcce974f87b3/pdp-11/bcc-pdp/bootstrap/vm/README.md)
 adds call frames, operators, paged data, primitive I/O, and argument startup.
 It runs the B-written resolver inside Unix V1, with the harness comparing
-the resulting file bytes against the C-written pass. The engine uses two
-512-byte heap pages and a 128-byte instruction cache. Its 8,192-word virtual
+the resulting file bytes against the C-written pass. The engine uses eight
+64-byte pages for each of its instruction and heap caches. Its 8,192-word virtual
 heap holds globals and frames in a caller-supplied backing file.
 
 The resolver image contains 9,536 instruction-file words, including startup
