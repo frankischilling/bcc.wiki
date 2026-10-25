@@ -1,6 +1,6 @@
 # Words and literals
 
-Implementation notes reflect [revision a033cb5](https://github.com/frankischilling/bcc/tree/a033cb599390af48453870663ce9dcce974f87b3).
+Implementation notes reflect [revision 4b9802b](https://github.com/frankischilling/bcc/tree/4b9802bcae1dda97cdc918588e93506d93913ac8).
 
 B has no declared integer, character, pointer, or Boolean types. It uses
 words, interpreted by each operation. Zero is false in a condition;
@@ -9,7 +9,7 @@ nonzero is true. Relational operations produce zero or one.
 The PDP-11 compiler uses 16-bit words. Host BCC supports `--word=host`,
 `--word=16`, and `--word=32`; the B-written bootstrap currently uses
 host-sized storage only. Choosing strict syntax does not by itself select
-16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/a033cb599390af48453870663ce9dcce974f87b3/docs/cli.md) and
+16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/docs/cli.md) and
 [addressing limits](https://github.com/frankischilling/bcc/wiki/WIKI_ARRAYS_POINTERS.md).
 
 ## Names
@@ -49,7 +49,8 @@ string representation.
 
 B escapes use an asterisk: `*n` newline, `*t` tab, `*0` NUL, `**` asterisk,
 `*'` apostrophe, `*"` double quote, `*(` left brace, and `*)` right brace.
-Use B escapes rather than C backslash escapes in strict programs.
+Use B escapes for special characters in strict programs. A backslash is
+literal there: `"\n"` contains backslash and `n`, while `"*n"` contains a newline.
 
 <!-- bcc-example {"stdout":"AB 16706\n","native":true,"bootstrap":true} -->
 ```b

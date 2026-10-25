@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision a033cb5](https://github.com/frankischilling/bcc/tree/a033cb599390af48453870663ce9dcce974f87b3).
+Implementation notes reflect [revision 4b9802b](https://github.com/frankischilling/bcc/tree/4b9802bcae1dda97cdc918588e93506d93913ac8).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -1167,3 +1167,47 @@ in the inventory so that missing or duplicated material is visible.
 | 126 | [bcc/blob/main/README.md](https://github.com/frankischilling/bcc/blob/main/README.md) | Retrieved main snapshot matches corresponding pinned document; read in full |
 | 127 | [bcc/blob/main/pdp-11/bcc-pdp/README.md](https://github.com/frankischilling/bcc/blob/main/pdp-11/bcc-pdp/README.md) | Retrieved main snapshot matches corresponding pinned document; read in full |
 | 128 | [bcc/blob/main/asm/README.md](https://github.com/frankischilling/bcc/blob/main/asm/README.md) | Retrieved main snapshot matches corresponding pinned document; read in full |
+
+
+### Literal backslashes in B source
+
+Thompson's [character-set and primary-expression rules](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
+identify `*`, not backslash, as B's escape introducer. A backslash in a strict
+string or character constant is therefore an ordinary ASCII character.
+For example, the two characters in `"\n"` are backslash and `n`; a newline
+is written `"*n"`. The native lexer already makes this distinction.
+
+The host's pedantic mode and the B-written C-output bootstrap had rejected
+these literal backslashes while trying to disable C-style escapes. Disabling
+an extension must not reject an otherwise ordinary character. Regression
+checks distinguish strict literals from compatibility-mode C escapes,
+including a literal backslash immediately before the closing quote.
+
+
+### Close results at the C/B boundary
+
+The [B library reference](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
+specifies a negative result for a failed close. It does not require zero on
+success. The native B wrapper preserves a non-negative syscall result,
+whereas the early C library used to seed the compiler reports close failure
+with a positive result. A B port of a C compiler pass must adapt that check:
+`close(fd)<0`, not `close(fd)!=0`. Exact assembly-output comparisons alone
+would miss this if they exercised only stdout and never closed an output file.
+
+
+### The assembler boundary in a B-only rebuild
+
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/4b9802bcae1dda97cdc918588e93506d93913ac8/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
+`*`, immediate operands use `$`, and semicolons separate statements. Expressions
+use square brackets for grouping. The `^` operator copies the right operand's
+relocation type; it is not XOR. Numeric labels can repeat, with `nf` and `nb`
+selecting the next and previous occurrence.
+
+Those rules matter when replacing the historical assembler. The native
+code generator emits address expressions, forward frame-size definitions,
+byte strings, and directional local labels. A replacement must preserve
+those bytes and their relocation meaning, not parse the expressions as B
+or C. The current engine-rebuild check still uses the pinned assembler and
+an explicit converter from its output to the six-word V1 executable header.
+A B-written assembler or direct image writer remains to be implemented.
