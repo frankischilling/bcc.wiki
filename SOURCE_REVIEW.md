@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 95bf903](https://github.com/frankischilling/bcc/tree/95bf9031b948729d097a7ae7db9ee6ddbddd60bb).
+Implementation notes reflect [revision c786d4f](https://github.com/frankischilling/bcc/tree/c786d4f8594b873bb937daebd24ced54bb858606).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -1197,7 +1197,7 @@ would miss this if they exercised only stdout and never closed an output file.
 
 ### The assembler boundary in a B-only rebuild
 
-The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/95bf9031b948729d097a7ae7db9ee6ddbddd60bb/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/c786d4f8594b873bb937daebd24ced54bb858606/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
 describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
 `*`, immediate operands use `$`, and semicolons separate statements. Expressions
 use square brackets for grouping. The `^` operator copies the right operand's
@@ -1264,3 +1264,13 @@ resolved records, and instruction image against the 65,535-byte file limit.
 This check applies to the guest rebuild path, not to the B language in general.
 Native assembly for the engine and driver is a separate construction path;
 large compiler components are rebuilt as paged instruction images instead.
+
+
+### A descriptor number does not establish ownership
+
+A named output can be allocated descriptor 1 when standard streams are closed.
+The C and B passes previously skipped the close check for that number, even
+when they had opened the file themselves. They now use the output-path option
+to decide ownership: explicitly opened files are closed and checked; inherited
+stdout is not closed by the pass. Regression checks cover both normal and
+closed standard streams, including a delayed failure on the reused descriptor.
