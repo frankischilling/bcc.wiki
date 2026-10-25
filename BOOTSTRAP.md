@@ -1,6 +1,6 @@
 # Building BCC with B
 
-Implementation notes reflect [revision 4b4344d](https://github.com/frankischilling/bcc/tree/4b4344df7f6c946da0466570511ef20816a6fbf5).
+Implementation notes reflect [revision 0c5d32c](https://github.com/frankischilling/bcc/tree/0c5d32cbfd825de35e87b68bcb1e75b0873c962d).
 
 The goal is a compiler toolchain maintained in B that can rebuild itself
 without a C compiler, GNU binutils, or another external compiler or assembler
@@ -14,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/4b4344df7f6c946da0466570511ef20816a6fbf5/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/0c5d32cbfd825de35e87b68bcb1e75b0873c962d/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/0c5d32cbfd825de35e87b68bcb1e75b0873c962d/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/0c5d32cbfd825de35e87b68bcb1e75b0873c962d/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/0c5d32cbfd825de35e87b68bcb1e75b0873c962d/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -70,6 +70,9 @@ the port, but it is an intermediate state.
 
 A literal translation of the early C files is not sufficient:
 
+Literal pools count toward the memory budget too, not just zero-filled
+buffers and symbol tables. Paging code alone does not remove that data cost.
+
 - B data pointers count words. C byte pointers and offsets into packed
   character buffers need explicit byte indexing through `char` and `lchar`.
 - Source strings and Unix argument strings have different termination
@@ -80,6 +83,9 @@ A literal translation of the early C files is not sufficient:
   stack tests already show why fitting the executable alone is insufficient.
 - File reads must distinguish errors from EOF, and failed child tools must
   not leave an output that the driver accepts as successful.
+  Native passes check output closes before writing their completion markers;
+  a failed marker close removes the marker. The driver checks the converted
+  executable's close before installing it.
 
 The eventual B-written passes and driver must rebuild their own B sources
 inside the restored system. Keeping the historical assembler is a possible
@@ -93,9 +99,9 @@ where it is no longer used must be recorded.
 
 ## B resolver experiment
 
-[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/4b4344df7f6c946da0466570511ef20816a6fbf5/pdp-11/bcc-pdp/bootstrap/README.md) contains
+[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/0c5d32cbfd825de35e87b68bcb1e75b0873c962d/pdp-11/bcc-pdp/bootstrap/README.md) contains
 an experimental B-written resolver. Its output, diagnostics, and success or
-failure agree with the native C resolver in 363 host-side comparisons across
+failure agree with the native C resolver in 372 host-side comparisons across
 the 16-bit, 32-bit, and host-word models. The frontend rejects another 23
 fixtures before they reach the resolver; those are reported separately.
 
@@ -111,8 +117,11 @@ compiler. The direct native backend needs either much smaller passes or a
 more compact execution representation before this port can replace `b01`.
 An eight-operation B-written paging experiment now runs inside Unix V1.
 It counts to 1,000 and fetches an instruction operand across a 512-byte code
-page boundary. Its complete test image, including its fixture writer and
-linked runtime, occupies 10,786 bytes. Calls, local frames, the remaining
+page boundary. It reserves 3,072 data cells and checks the last cell after the loop.
+Its complete test image, including its fixture writer and primitive
+runtime, occupies 10,872 bytes. The unused B-written library, exec helpers, and process/metadata helpers
+add 4,396, 804, and 658 bytes respectively; linking all three would exceed
+the process limit. Calls, local frames, the remaining
 operators, and the instruction encoder still need implementation. This
 makes paged compact code a candidate for further work, not an established
 compiler bootstrap.

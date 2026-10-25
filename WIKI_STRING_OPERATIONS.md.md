@@ -1,9 +1,10 @@
 # Packed strings
 
-Implementation notes reflect [revision 4b4344d](https://github.com/frankischilling/bcc/tree/4b4344df7f6c946da0466570511ef20816a6fbf5).
+Implementation notes reflect [revision 0c5d32c](https://github.com/frankischilling/bcc/tree/0c5d32cbfd825de35e87b68bcb1e75b0873c962d).
 
 B strings are packed bytes terminated by character 004. `char(s,i)` reads
-byte `i`, and `lchar(s,i,c)` replaces that byte. Indexes begin at zero.
+byte `i`, and `lchar(s,i,c)` replaces that byte with the low eight bits of
+`c` and returns the original `c` value. Indexes begin at zero.
 `lchar` requires enough writable storage; it does not grow the destination.
 
 <!-- bcc-example {"stdout":"cat\n","native":true,"bootstrap":true} -->
