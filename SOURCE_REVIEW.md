@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 0c5d32c](https://github.com/frankischilling/bcc/tree/0c5d32cbfd825de35e87b68bcb1e75b0873c962d).
+Implementation notes reflect [revision 72d63ce](https://github.com/frankischilling/bcc/tree/72d63ce0a70cd9e442c272010088fecc010a8aca).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
