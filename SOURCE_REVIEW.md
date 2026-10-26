@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 99508d7](https://github.com/frankischilling/bcc/tree/99508d7b8ee100f3775b116a83f2109c64fdfff6).
+Implementation notes reflect [revision 806ee75](https://github.com/frankischilling/bcc/tree/806ee755fdec6bf55583851d88674664c5dfbd64).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -1208,7 +1208,7 @@ would miss this if they exercised only stdout and never closed an output file.
 
 ### The assembler boundary in a B-only rebuild
 
-The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/99508d7b8ee100f3775b116a83f2109c64fdfff6/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/806ee755fdec6bf55583851d88674664c5dfbd64/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
 describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
 `*`, immediate operands use `$`, and semicolons separate statements. Expressions
 use square brackets for grouping. The `^` operator copies the right operand's
@@ -1298,16 +1298,18 @@ come from the [ELF header](https://gabi.xinuos.com/elf/02-eheader.html) and
 [program-loading specification](https://gabi.xinuos.com/elf/07-pheader.html), not
 from the historical B manuals.
 
-The [B-written host image writer](https://github.com/frankischilling/bcc/blob/99508d7b8ee100f3775b116a83f2109c64fdfff6/bootstrap/native/README.md) applies those
+The [B-written host image writer](https://github.com/frankischilling/bcc/blob/806ee755fdec6bf55583851d88674664c5dfbd64/bootstrap/native/README.md) applies those
 rules to fixed-address Linux x86-64 images with separate executable and writable
 segments. The [Linux ELF interface](https://github.com/torvalds/linux/blob/master/include/uapi/linux/elf.h)
 defines the target machine identifier and non-executable-stack header used here.
 The tests construct simple syscall fixtures using the
 [Linux x86-64 syscall table](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl).
 
-This establishes an executable container for a future native backend. It does
-not generate instructions from B, remove the writer's seed/runtime dependency,
-or turn the existing host compiler into a self-hosted native compiler.
+The writer supplies the executable container used by the experimental native
+B pipeline. The writer alone does not compile B expressions or establish a
+bootstrap: those are checked by the frontend, lowering passes, and five-tool
+native rebuild. That rebuild no longer invokes the C toolchain after its seed,
+but the installed host compiler still uses its C backend.
 
 
 ### Host instruction encoding
@@ -1325,8 +1327,9 @@ The B encoding library checks supported operands and emits fixed instruction
 forms. Its tests compare these with an independent assembler, using the
 [documented encoding selectors](https://www.sourceware.org/binutils/docs-2.35/as/i386_002dMnemonics.html)
 where an assembler would otherwise choose a shorter form. B-built executable
-fixtures check behavior separately. None of this chooses the compiler's B
-calling convention or supplies a complete source-to-native backend.
+fixtures check behavior separately. These encoder checks do not, by themselves, establish the compiler's B
+calling convention or source-to-native behavior. The native pipeline tests
+check those layers separately.
 
 ### Host word operations
 
@@ -1378,3 +1381,22 @@ Adding the source buffer increased the frontend's measured raw self-compilation
 records from 64,917 to 65,231 bytes. That still fits the pinned guest's 65,535-byte
 file limit, but leaves little room for later growth. The seed-size checks remain
 necessary even when the final instruction image itself is much smaller.
+
+### Native pathname and identity calls
+
+Section 8 of [Thompson's manual](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
+includes `chdir`, `link`, and `getuid`. The first two report failure with a
+negative return value; `getuid` returns the process user ID. B string literals
+use EOT, whereas the Linux pathname interface expects NUL. A native adapter
+must convert the terminator without changing the caller's string. The native
+host's pathname limit and Linux user-ID width are implementation choices, not
+claims about PDP-11 storage or the first-edition kernel. The adapter numbers
+come from the [Linux x86-64 syscall table](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl):
+80 for `chdir`, 86 for `link`, and 102 for `getuid`.
+
+Checking those adapters exposed a separate native `execv` bug: its conversion
+called the program's writable `char` and `lchar` cells. Replacing those helpers
+could corrupt OS arguments and prevent process replacement, unlike the host
+runtime's private conversion. A regression replaces both cells and checks that
+a native child still receives the requested arguments and environment. Native
+`execv` now packs its path and argument bytes without calling those cells.

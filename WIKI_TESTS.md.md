@@ -1,8 +1,8 @@
 # Tests
 
-Implementation notes reflect [revision 99508d7](https://github.com/frankischilling/bcc/tree/99508d7b8ee100f3775b116a83f2109c64fdfff6).
+Implementation notes reflect [revision 806ee75](https://github.com/frankischilling/bcc/tree/806ee755fdec6bf55583851d88674664c5dfbd64).
 
-The [testing guide](https://github.com/frankischilling/bcc/blob/99508d7b8ee100f3775b116a83f2109c64fdfff6/docs/testing.md) is the command reference for the host,
+The [testing guide](https://github.com/frankischilling/bcc/blob/806ee755fdec6bf55583851d88674664c5dfbd64/docs/testing.md) is the command reference for the host,
 assembly-source, B-written bootstrap, fast PDP-11, and full Unix V1 checks.
 Use `make test` for the complete host suite rather than treating one shell
 script as the entire test matrix.
@@ -51,6 +51,12 @@ Driver and intermediate-record tests check failures as well as success.
 The full-system checks exercise a restored kernel and compare rebuilt
 compiler binaries and B library assembly. The fast emulator alone cannot
 establish historical syscall behavior.
+
+The host runner accepts `--jobs N`, or `BCC_TEST_JOBS=N` through Make, to
+run independent suites concurrently. It still runs every selected suite after
+a failure and keeps each suite's output together. CI uses four workers; local
+runs default to one. Cache regressions check ownership, modes, links, failed
+publication, concurrent builds, and cleanup of uncached temporary objects.
 
 The test runner rejects missing summaries and runs with no executed tests.
 A green test run is evidence for those cases, not proof that every language
