@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision 90edd6e](https://github.com/frankischilling/bcc/tree/90edd6e3318e37dda344159b27c27a58eb0f9897).
+Implementation notes reflect [revision 16fc3b9](https://github.com/frankischilling/bcc/tree/16fc3b9f7cc198e8a0f320633f3a4cda7834065b).
 
 For reviewed primary-source findings, dialect distinctions, and access limits,
 see the [historical source review](https://github.com/frankischilling/bcc/wiki/SOURCE_REVIEW).
@@ -81,7 +81,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF
@@ -278,3 +278,19 @@ values, and both signed-word boundaries through the bootstrap stages. This is
 separate from case comparison order, which section 5.4 of
 [Thompson's manual](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html)
 leaves unspecified.
+
+
+### Case and label prefixes
+
+Cases and labels prefix the following statement. That includes another prefix,
+an unbraced conditional, or a loop. The parser retains those bodies, and the C
+emitter groups them so a label does not turn the rest of an `if` or `while` body
+into an unconditional statement. Strict mode requires a statement after a final
+prefix; use a null statement when only a target is needed.
+
+Strict B-bootstrap switches use comparisons and labels rather than C case
+syntax. Repeated constants are accepted, with the first matching source case
+selected. This is an implementation choice, not a claim that B72 specifies
+comparison order. Compatibility-mode defaults are only a no-match fallback,
+not a synonym for case minus one. A compatibility `continue` inside a switch
+rechecks its enclosing loop rather than the switch's internal dispatch loop.

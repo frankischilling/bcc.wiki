@@ -1,6 +1,6 @@
 # BCC wiki
 
-Implementation notes reflect [revision 90edd6e](https://github.com/frankischilling/bcc/tree/90edd6e3318e37dda344159b27c27a58eb0f9897).
+Implementation notes reflect [revision 16fc3b9](https://github.com/frankischilling/bcc/tree/16fc3b9f7cc198e8a0f320633f3a4cda7834065b).
 
 BCC is a B compiler project with a host C backend, an x86-64 assembly-source
 build, a B-written bootstrap compiler, and a separate native PDP-11 compiler.
@@ -9,9 +9,9 @@ Its historical language baseline is Thompson's January 7, 1972 PDP-11
 
 ## Start here
 
-- [Build and run BCC](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/README.md).
+- [Build and run BCC](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/README.md).
 - [Language guide](https://github.com/frankischilling/bcc/wiki/B_LANGUAGE.md).
-- [Compiler options](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/docs/cli.md).
+- [Compiler options](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/docs/cli.md).
 - [Historical sources and remaining differences](https://github.com/frankischilling/bcc/wiki/HISTORICAL_CONFORMANCE).
 - [Source-by-source review and reference inventory](https://github.com/frankischilling/bcc/wiki/SOURCE_REVIEW).
 
@@ -29,13 +29,13 @@ Its historical language baseline is Thompson's January 7, 1972 PDP-11
 
 ## Examples and development
 
-- [Examples](https://github.com/frankischilling/bcc/wiki/WIKI_EXAMPLES.md), including [runnable strict programs](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/examples/b72/README.md).
-- [Tests](https://github.com/frankischilling/bcc/wiki/WIKI_TESTS.md) and [all backend test commands](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/docs/testing.md).
-- [Architecture](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/docs/architecture.md).
-- [Assembly-source build](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/asm/README.md).
-- [B-written bootstrap](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/bootstrap/README.md).
+- [Examples](https://github.com/frankischilling/bcc/wiki/WIKI_EXAMPLES.md), including [runnable strict programs](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/examples/b72/README.md).
+- [Tests](https://github.com/frankischilling/bcc/wiki/WIKI_TESTS.md) and [all backend test commands](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/docs/testing.md).
+- [Architecture](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/docs/architecture.md).
+- [Assembly-source build](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/asm/README.md).
+- [B-written bootstrap](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/bootstrap/README.md).
 - [B-native bootstrap goals and verification](https://github.com/frankischilling/bcc/wiki/BOOTSTRAP).
-- [Native PDP-11 build](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/pdp-11/bcc-pdp/README.md).
+- [Native PDP-11 build](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/pdp-11/bcc-pdp/README.md).
 
 The chapter examples are executed by the documentation test. Claims about
 language rules, host emulation, and original Unix behavior are kept separate;
