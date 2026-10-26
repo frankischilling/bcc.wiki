@@ -1,6 +1,6 @@
 # Functions
 
-Implementation notes reflect [revision af67e94](https://github.com/frankischilling/bcc/tree/af67e9420a01d805f0bed58ab863094627da66db).
+Implementation notes reflect [revision 8ce8c76](https://github.com/frankischilling/bcc/tree/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d).
 
 A B function definition consists of a name, a parenthesized parameter list,
 and one statement. A block is common, but is not required. Definitions are
@@ -8,7 +8,7 @@ external: B72 has no nested function definitions or closures.
 
 These rules follow sections 4.1, 5.6, 6, and 7.3 of Thompson's
 [*Users' Reference to B*](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/kbman.html).
-For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/af67e9420a01d805f0bed58ab863094627da66db/docs/cli.md).
+For build commands and dialect switches, see the [CLI guide](https://github.com/frankischilling/bcc/blob/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d/docs/cli.md).
 
 ## Parameters and results
 
@@ -58,14 +58,14 @@ Declared parameters occupy consecutive word cells in declaration order.
 Taking the first parameter's address and indexing that block reaches the
 following declared parameters. Writing through such an address changes the
 parameter, not the caller's original variable. Recursive calls have separate
-blocks. See the [parameter-cell example](https://github.com/frankischilling/bcc/blob/af67e9420a01d805f0bed58ab863094627da66db/examples/b72/parameter_cells.b).
+blocks. See the [parameter-cell example](https://github.com/frankischilling/bcc/blob/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d/examples/b72/parameter_cells.b).
 
 The host and bootstrap use an explicit parameter block instead of relying
 on how a C compiler spills argument registers. In translated 16-bit mode,
 the block is registered as one object so free-list fragmentation cannot
 separate its cells. All supplied arguments are retained, including those beyond
 the declared parameter names. A count or format string must tell the function
-how many cells it may read; see the [counted-argument example](https://github.com/frankischilling/bcc/blob/af67e9420a01d805f0bed58ab863094627da66db/examples/b72/counted_arguments.b).
+how many cells it may read; see the [counted-argument example](https://github.com/frankischilling/bcc/blob/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d/examples/b72/counted_arguments.b).
 This supports the argument-walking pattern in the reference's section 9.3.
 
 The host and bootstrap zero-fill missing declared parameters of source functions. The first two optional host `main` parameters still receive the command-line
@@ -97,7 +97,7 @@ main() {
 A source-defined function name has an assignable cell containing its function
 value. The host, bootstrap, and native compilers support replacement through
 the name or its address, and a saved copy of the previous value still calls
-the original body. See the [runnable function-cell example](https://github.com/frankischilling/bcc/blob/af67e9420a01d805f0bed58ab863094627da66db/examples/b72/function_cells.b).
+the original body. See the [runnable function-cell example](https://github.com/frankischilling/bcc/blob/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d/examples/b72/function_cells.b).
 Cells are initialized once, not each time the function is called.
 
 Library function names also have writable cells in the host, bootstrap, and
