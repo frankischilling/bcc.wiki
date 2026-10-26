@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 310968a](https://github.com/frankischilling/bcc/tree/310968ab331d3a39f385fbdbd6c97a563646a2b5).
+Implementation notes reflect [revision 82983ad](https://github.com/frankischilling/bcc/tree/82983ad103ebf028db0bcd63b9f90664292a0d34).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -1208,7 +1208,7 @@ would miss this if they exercised only stdout and never closed an output file.
 
 ### The assembler boundary in a B-only rebuild
 
-The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/310968ab331d3a39f385fbdbd6c97a563646a2b5/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/82983ad103ebf028db0bcd63b9f90664292a0d34/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
 describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
 `*`, immediate operands use `$`, and semicolons separate statements. Expressions
 use square brackets for grouping. The `^` operator copies the right operand's
@@ -1298,7 +1298,7 @@ come from the [ELF header](https://gabi.xinuos.com/elf/02-eheader.html) and
 [program-loading specification](https://gabi.xinuos.com/elf/07-pheader.html), not
 from the historical B manuals.
 
-The [B-written host image writer](https://github.com/frankischilling/bcc/blob/310968ab331d3a39f385fbdbd6c97a563646a2b5/bootstrap/native/README.md) applies those
+The [B-written host image writer](https://github.com/frankischilling/bcc/blob/82983ad103ebf028db0bcd63b9f90664292a0d34/bootstrap/native/README.md) applies those
 rules to fixed-address Linux x86-64 images with separate executable and writable
 segments. The [Linux ELF interface](https://github.com/torvalds/linux/blob/master/include/uapi/linux/elf.h)
 defines the target machine identifier and non-executable-stack header used here.
@@ -1363,3 +1363,18 @@ regressions use a two-element vector with valid indices under either order,
 so a differing result is observable without relying on an out-of-bounds
 access. The native corpus checks the same policy across all sixteen
 assignment forms.
+
+
+### Buffered source reads
+
+The B frontend now requests up to 128 source bytes at a time. It consumes only
+the number actually returned, and a later read failure remains an error rather
+than becoming end of file. This follows the `read` contract in section 8 of
+[Thompson's manual](https://cm-bell-labs.github.io/who/dmr/kbman.html); the buffer
+size is an implementation choice. Single-character pushback still adjusts line
+numbers, and selecting an input discards the old buffered bytes.
+
+Adding the source buffer increased the frontend's measured raw self-compilation
+records from 64,917 to 65,231 bytes. That still fits the pinned guest's 65,535-byte
+file limit, but leaves little room for later growth. The seed-size checks remain
+necessary even when the final instruction image itself is much smaller.

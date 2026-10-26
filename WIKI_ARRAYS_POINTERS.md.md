@@ -1,6 +1,6 @@
 # Arrays and pointers
 
-Implementation notes reflect [revision 310968a](https://github.com/frankischilling/bcc/tree/310968ab331d3a39f385fbdbd6c97a563646a2b5).
+Implementation notes reflect [revision 82983ad](https://github.com/frankischilling/bcc/tree/82983ad103ebf028db0bcd63b9f90664292a0d34).
 
 B stores word values without declared types. A value may be used as an
 integer, an address, or a callable value. The operation, rather than a type
