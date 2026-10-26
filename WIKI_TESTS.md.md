@@ -1,8 +1,8 @@
 # Tests
 
-Implementation notes reflect [revision 806ee75](https://github.com/frankischilling/bcc/tree/806ee755fdec6bf55583851d88674664c5dfbd64).
+Implementation notes reflect [revision 64b655c](https://github.com/frankischilling/bcc/tree/64b655c5d2bec875a876dc9174836cb43384dfcb).
 
-The [testing guide](https://github.com/frankischilling/bcc/blob/806ee755fdec6bf55583851d88674664c5dfbd64/docs/testing.md) is the command reference for the host,
+The [testing guide](https://github.com/frankischilling/bcc/blob/64b655c5d2bec875a876dc9174836cb43384dfcb/docs/testing.md) is the command reference for the host,
 assembly-source, B-written bootstrap, fast PDP-11, and full Unix V1 checks.
 Use `make test` for the complete host suite rather than treating one shell
 script as the entire test matrix.

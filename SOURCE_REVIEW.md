@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 806ee75](https://github.com/frankischilling/bcc/tree/806ee755fdec6bf55583851d88674664c5dfbd64).
+Implementation notes reflect [revision 64b655c](https://github.com/frankischilling/bcc/tree/64b655c5d2bec875a876dc9174836cb43384dfcb).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -1208,7 +1208,7 @@ would miss this if they exercised only stdout and never closed an output file.
 
 ### The assembler boundary in a B-only rebuild
 
-The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/806ee755fdec6bf55583851d88674664c5dfbd64/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/64b655c5d2bec875a876dc9174836cb43384dfcb/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
 describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
 `*`, immediate operands use `$`, and semicolons separate statements. Expressions
 use square brackets for grouping. The `^` operator copies the right operand's
@@ -1298,7 +1298,7 @@ come from the [ELF header](https://gabi.xinuos.com/elf/02-eheader.html) and
 [program-loading specification](https://gabi.xinuos.com/elf/07-pheader.html), not
 from the historical B manuals.
 
-The [B-written host image writer](https://github.com/frankischilling/bcc/blob/806ee755fdec6bf55583851d88674664c5dfbd64/bootstrap/native/README.md) applies those
+The [B-written host image writer](https://github.com/frankischilling/bcc/blob/64b655c5d2bec875a876dc9174836cb43384dfcb/bootstrap/native/README.md) applies those
 rules to fixed-address Linux x86-64 images with separate executable and writable
 segments. The [Linux ELF interface](https://github.com/torvalds/linux/blob/master/include/uapi/linux/elf.h)
 defines the target machine identifier and non-executable-stack header used here.
@@ -1400,3 +1400,32 @@ could corrupt OS arguments and prevent process replacement, unlike the host
 runtime's private conversion. A regression replaces both cells and checks that
 a native child still receives the requested arguments and environment. Native
 `execv` now packs its path and argument bytes without calling those cells.
+
+### Linux-host file status adapters
+
+The [November 1971 stat manual](https://www.tuhs.org/cgi-bin/utree.pl?file=V1/man/man2/stat.2)
+specifies a 34-byte result, despite B's 20-word buffer allowance. The host
+runtime therefore writes 17 B cells and preserves the rest. A B-native host
+adapter must preserve that interface, not expose Linux's raw record.
+
+The [Linux x86-64 stat definition](https://github.com/torvalds/linux/blob/master/arch/x86/include/uapi/asm/stat.h)
+occupies 144 bytes with 64-bit longs. Mode and owner ID share one 64-bit cell;
+size and timestamps occupy different cells from the V1 result. Translation
+keeps the host runtime's documented approximations: zero disk addresses,
+status-change time in place of birth time, and wrapped 60-Hz ticks since
+January 1, 1971. Failed syscalls must leave the caller's result unchanged.
+
+### Native clock and date conversion
+
+[V1 time(II)](https://www.tuhs.org/cgi-bin/utree.pl?file=V1/man/man2/time.2)
+returns 60-Hz ticks since January 1, 1971, high word first. A modern host must
+convert seconds and nanoseconds and keep the low 32 bits. Linux's
+[timespec interface](https://github.com/torvalds/linux/blob/master/include/uapi/linux/time_types.h)
+is not that B record and must stay internal to the adapter.
+
+The existing BCC `ctime` contract writes 15 printable bytes and a NUL into the
+caller's 16-byte buffer. The native provider keeps that contract, including
+calendar boundaries and leap day, rather than reproducing the first-edition
+routine's documented year-boundary defect. It packs bytes privately, so a
+replacement `lchar` cell does not change the date conversion. The wrapped
+32-bit input covers dates from 1971 into 1973, not the full modern calendar.
