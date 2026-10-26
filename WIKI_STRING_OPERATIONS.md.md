@@ -1,6 +1,6 @@
 # Packed strings
 
-Implementation notes reflect [revision 8a9479d](https://github.com/frankischilling/bcc/tree/8a9479d576a3ccae8d192465bc016394a522e4d5).
+Implementation notes reflect [revision 26e19ad](https://github.com/frankischilling/bcc/tree/26e19ad54603a1644b10e38fbf19ae25bb3f7183).
 
 B strings are packed bytes terminated by character 004. `char(s,i)` reads
 byte `i`, and `lchar(s,i,c)` replaces that byte with the low eight bits of

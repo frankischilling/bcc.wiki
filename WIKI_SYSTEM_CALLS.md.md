@@ -1,6 +1,6 @@
 # Unix interfaces
 
-Implementation notes reflect [revision 8a9479d](https://github.com/frankischilling/bcc/tree/8a9479d576a3ccae8d192465bc016394a522e4d5).
+Implementation notes reflect [revision 26e19ad](https://github.com/frankischilling/bcc/tree/26e19ad54603a1644b10e38fbf19ae25bb3f7183).
 
 The host runtime translates B values into host library calls. The native
 PDP-11 runtime invokes the restored kernel. Neither the existence of a
