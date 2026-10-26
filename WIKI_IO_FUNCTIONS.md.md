@@ -1,6 +1,6 @@
 # Character and formatted output
 
-Implementation notes reflect [revision 02749d1](https://github.com/frankischilling/bcc/tree/02749d11a9fea9d34f0e95e19c3e86b44da25c44).
+Implementation notes reflect [revision 25dd615](https://github.com/frankischilling/bcc/tree/25dd6152c692d77c89a5621f6a8fbde8229a2166).
 
 Declare library names with `extrn` in the function that uses them. Host BCC
 recognizes some runtime names implicitly for compatibility, but examples in

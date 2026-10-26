@@ -1,6 +1,6 @@
 # Building BCC with B
 
-Implementation notes reflect [revision 02749d1](https://github.com/frankischilling/bcc/tree/02749d11a9fea9d34f0e95e19c3e86b44da25c44).
+Implementation notes reflect [revision 25dd615](https://github.com/frankischilling/bcc/tree/25dd6152c692d77c89a5621f6a8fbde8229a2166).
 
 The goal is a compiler toolchain maintained in B that can rebuild itself
 without a C compiler, GNU binutils, or another external compiler or assembler
@@ -14,16 +14,16 @@ things, and their names should not obscure the remaining dependencies.
 
 ## What works now
 
-- The [host compiler](https://github.com/frankischilling/bcc/tree/02749d11a9fea9d34f0e95e19c3e86b44da25c44/src) is written in C and emits C. Both building it
+- The [host compiler](https://github.com/frankischilling/bcc/tree/25dd6152c692d77c89a5621f6a8fbde8229a2166/src) is written in C and emits C. Both building it
   and compiling B programs use a host C toolchain.
-- [bccasm](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/asm/README.md) assembles checked-in x86-64 GNU assembler
+- [bccasm](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/asm/README.md) assembles checked-in x86-64 GNU assembler
   snapshots of that C compiler. It still uses host assembler/linker tools
   and the C-output backend. A staged assembly build is not B self-hosting.
-- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/README.md) builds three compiler
+- The [B-written bootstrap](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/README.md) builds three compiler
   stages and compares their generated C. Its source uses the host
   compatibility surface and runtime helpers. It still emits C and invokes
   a C compiler to make executables.
-- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/README.md) rebuilds its three
+- The [native PDP-11 compiler](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/README.md) rebuilds its three
   passes and driver inside the restored system using the early C toolchain.
   It also rebuilds the B-written part of its runtime. The four compiler
   binaries and runtime assembly are compared as exact disk-file bytes.
@@ -57,7 +57,7 @@ A self-contained host path needs:
    is a generated assembly form of the B compiler, assembled by the B-written
    toolchain. It remains a design to implement and test, not an existing path.
 
-A [B-written ELF image writer](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md) now packages
+A [B-written ELF image writer](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md) now packages
 already-generated x86-64 instruction and data bytes without invoking an
 assembler or linker. A B-written encoding library also emits selected integer,
 branch, memory, and syscall instructions directly. Its separate two-pass label
@@ -66,37 +66,42 @@ and rejects undefined labels. An integer-operation selector handles 64-bit
 arithmetic, comparisons, shifts, and unary operations while preserving the
 host's word behavior. Tests compare the bytes and execute the resulting images
 on Linux x86-64. Building these components still uses the C-output toolchain.
-The native frontend, full expression lowering, runtime, and source-to-instruction
-path listed above remain necessary.
+The full runtime, remaining source constructs, normal startup, and independent
+build driver remain necessary.
 
-The [wide record frontend](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/frontend/README.md) shares the
+The [wide record frontend](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/frontend/README.md) shares the
 B parser while selecting 64-bit numeric helpers. The PDP-11 configuration
 continues to normalize literals to 16 bits. The wide configuration still has
 eight-character identifiers and bounded parser storage, so it is not a drop-in
 replacement for the existing host frontend. It emits records rather than an
 executable.
 
-The [parameter metadata reader](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md#function-parameter-metadata)
+The [parameter metadata reader](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#function-parameter-metadata)
 collects declared argument counts before resolution discards unused parameter
-declarations. It checks record boundaries and indices, but does not yet lower
-calls or provide the native host runtime.
+declarations. It checks record boundaries and indices; call lowering and the
+native host runtime are separate components.
 
-The [scalar record lowerer](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md#scalar-record-lowering)
+The [scalar record lowerer](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#scalar-record-lowering)
 turns straight-line arithmetic records into x86-64 instructions, with checked
-operand-stack balance and division-fault branches. It does not yet lower
-function calls or control flow. A separate
-[local-memory lowerer](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md#local-storage-and-pointer-records)
+operand-stack balance and division-fault branches. Calls and control flow use
+separate modules. A
+[local-memory lowerer](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#local-storage-and-pointer-records)
 adds local cells, automatic vectors, word-addressed pointers, and assignments.
-A [control-flow lowerer](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md#structured-control-flow)
+A [control-flow lowerer](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#structured-control-flow)
 adds statement branches, loops, conditional expressions, and early returns.
-The [call builder](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md#native-function-calls) supplies
+The [call builder](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#native-function-calls) supplies
 argument blocks and function entries. Integration fixtures now construct
 native images from restricted multi-function source programs, including
-recursion and writable function cells. [Static data construction](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/bootstrap/native/README.md#static-data)
+recursion and writable function cells. [Static data construction](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#static-data)
 adds global cells, vectors, named-address initializers, and separate writable
 storage for each string occurrence. Runtime imports, switch, computed goto,
 and normal startup remain separate work.
 The result-reporting test constructor is not a general source compiler.
+A separate [host resolver storage module](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/bootstrap/native/README.md#host-resolver-storage)
+raises its symbol capacity to 1,024 and its buffered initializer records to
+8,191 bytes. The PDP-11 configuration retains its smaller limits. The expanded
+constructor can now resolve its own source, but cannot yet compile itself to
+a working native executable.
 
 The existing C and assembly-source builds remain useful seeds and comparison
 implementations during this work. A native-output prototype that cannot yet
@@ -140,7 +145,7 @@ where it is no longer used must be recorded.
 
 ## B resolver experiment
 
-[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/README.md) contains
+[`pdp-11/bcc-pdp/bootstrap`](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/README.md) contains
 an experimental B-written resolver. Its output, diagnostics, and success or
 failure agree with the native C resolver in 393 host-side comparisons across
 the 16-bit, 32-bit, and host-word models. The frontend rejects another 21
@@ -161,7 +166,7 @@ The small eight-operation paging example remains an independent kernel
 check. It counts to 1,000, crosses a code-page boundary, and checks its last
 reserved data cell. It does not implement the full instruction set.
 
-The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/vm/README.md)
+The newer [B-written execution engine](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/vm/README.md)
 adds call frames, operators, paged data, primitive I/O, and argument startup.
 It runs the B-written resolver inside Unix V1, with the harness comparing
 the resulting file bytes against the C-written pass. The engine uses eight
@@ -169,7 +174,7 @@ the resulting file bytes against the C-written pass. The engine uses eight
 heap holds globals and frames in a caller-supplied backing file.
 
 Each instruction image has its own static-data and code sizes. The seed
-manifest produced by the [toolchain builder](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/tools/build_toolchain.py)
+manifest produced by the [toolchain builder](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/tools/build_toolchain.py)
 records those counts and source hashes. These are virtual storage counts,
 not resident PDP-11 process sizes; the native engine must still fit the
 kernel's separate 16 KB process limit.
@@ -193,7 +198,7 @@ Check `data_words` in the seed manifest before changing their capacities;
 arguments and call frames need the remaining space. Buffered compiler output
 uses checked 256-byte writes and an explicit flush before closing the output.
 
-A [B-written native code generator](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/codegen/README.md)
+A [B-written native code generator](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/codegen/README.md)
 also emits the native pass's assembly. The B frontend, resolver, and this
 code generator have reproduced the execution engine's native bytes through
 the historical assembler and image converter. That check used the native
@@ -201,7 +206,7 @@ application emulator. A separate Unix V1 check compares this generator's
 assembly for a smaller program with globals, a call, and a computed goto.
 Those checks retain the assembler and runtime assembly.
 
-A [B-written native image writer](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/image/README.md)
+A [B-written native image writer](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/image/README.md)
 now accepts the backend's selected assembly files and writes a fixed-origin
 Unix V1 executable directly. Its output path does not call an assembler,
 linker, or Python image converter. Comparison tests keep the historical
@@ -224,15 +229,15 @@ installed in place of the native C passes.
 
 ## B-driven native construction
 
-The [B build driver](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/driver/README.md) runs compiler
+The [B build driver](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/driver/README.md) runs compiler
 passes through the engine, clears each pass's heap, and checks a completion
 marker before continuing. Its ordinary build path invokes no C compiler,
 assembler, Python encoder, or namespace-rewriting utility after the seed.
-The [runtime selector](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/selector/README.md) removes
+The [runtime selector](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/selector/README.md) removes
 only overridden labels and unused primitive groups, preserving retained bytes.
 
 The driver can regenerate startup and primitive assembly from
-[B-maintained target templates](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/pdp-11/bcc-pdp/bootstrap/runtime/README.md)
+[B-maintained target templates](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/pdp-11/bcc-pdp/bootstrap/runtime/README.md)
 and rebuild the ordinary B library from `libb.b`. The code generator assigns
 the bundled library's label namespace directly. These templates remain
 PDP-11-specific instruction sequences, not portable high-level B algorithms.
@@ -251,7 +256,7 @@ instruction images and both native executables from B inside Unix V1. It
 also regenerates the two runtime templates and library assembly. All twelve
 outputs must match in guest-side comparisons and independent disk-file reads.
 This is a many-hour verification command, not an assertion that the full
-rebuild has passed. The [testing guide](https://github.com/frankischilling/bcc/blob/02749d11a9fea9d34f0e95e19c3e86b44da25c44/docs/testing.md#b-driven-toolchain-checks)
+rebuild has passed. The [testing guide](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/docs/testing.md#b-driven-toolchain-checks)
 describes its deadline and retained failure evidence.
 
 The driver expects a caller-owned working directory and short guest paths.
