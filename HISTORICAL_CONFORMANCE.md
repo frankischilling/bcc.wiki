@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision 16fc3b9](https://github.com/frankischilling/bcc/tree/16fc3b9f7cc198e8a0f320633f3a4cda7834065b).
+Implementation notes reflect [revision 8a9479d](https://github.com/frankischilling/bcc/tree/8a9479d576a3ccae8d192465bc016394a522e4d5).
 
 For reviewed primary-source findings, dialect distinctions, and access limits,
 see the [historical source review](https://github.com/frankischilling/bcc/wiki/SOURCE_REVIEW).
@@ -81,7 +81,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/16fc3b9f7cc198e8a0f320633f3a4cda7834065b/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/8a9479d576a3ccae8d192465bc016394a522e4d5/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF
@@ -294,3 +294,23 @@ selected. This is an implementation choice, not a claim that B72 specifies
 comparison order. Compatibility-mode defaults are only a no-match fallback,
 not a synonym for case minus one. A compatibility `continue` inside a switch
 rechecks its enclosing loop rather than the switch's internal dispatch loop.
+
+
+### Case constants and selected word width
+
+The selected PDP-11 parser takes one numeric or character literal after `case`,
+with an optional minus sign. Host and B-bootstrap strict modes use that same
+rule. Parenthesized expressions, arithmetic expressions, and string literals
+are rejected there. The `case` handlers in the
+[aap C frontend](https://github.com/aap/b/blob/master/b.c) and
+[B frontend](https://github.com/aap/b/blob/master/bc.b) also consume a constant
+token rather than calling their expression parser. These implementations have
+other dialect extensions, so they do not replace the selected manual's grammar.
+
+Host compatibility mode retains its constant-expression extension. Accepted
+case expressions are folded at the requested 16-bit, 32-bit, or host width,
+including intermediate results. Negation, addition, subtraction, multiplication,
+and minimum-word division/remainder avoid signed overflow in the C compiler.
+Division by a value that becomes zero after wrapping is diagnosed. These overflow
+rules match BCC's runtime policy; they are not a claim about every historical B
+implementation.
