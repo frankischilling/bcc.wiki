@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision 8ce8c76](https://github.com/frankischilling/bcc/tree/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d).
+Implementation notes reflect [revision b7fbb41](https://github.com/frankischilling/bcc/tree/b7fbb41d333f2baf457abff9cb354c6d7b7ecbde).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -10,7 +10,8 @@ requirement for strict PDP-11 B.
 This review records what was actually read, what it establishes, and how it
 applies to the compiler. The inventory includes all 128 supplied links. A
 successful download or OCR pass does not mean a source has been reviewed.
-The review date is October 24, 2026; unfinished entries remain marked below.
+The initial review is dated October 24, 2026; unfinished entries remain marked
+below. Later implementation notes record follow-up checks.
 
 ## How to use the evidence
 
@@ -1207,7 +1208,7 @@ would miss this if they exercised only stdout and never closed an output file.
 
 ### The assembler boundary in a B-only rebuild
 
-The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/b7fbb41d333f2baf457abff9cb354c6d7b7ecbde/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
 describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
 `*`, immediate operands use `$`, and semicolons separate statements. Expressions
 use square brackets for grouping. The `^` operator copies the right operand's
@@ -1297,7 +1298,7 @@ come from the [ELF header](https://gabi.xinuos.com/elf/02-eheader.html) and
 [program-loading specification](https://gabi.xinuos.com/elf/07-pheader.html), not
 from the historical B manuals.
 
-The [B-written host image writer](https://github.com/frankischilling/bcc/blob/8ce8c7637c48f0f9e6bb540df1e0cab4d06b3a0d/bootstrap/native/README.md) applies those
+The [B-written host image writer](https://github.com/frankischilling/bcc/blob/b7fbb41d333f2baf457abff9cb354c6d7b7ecbde/bootstrap/native/README.md) applies those
 rules to fixed-address Linux x86-64 images with separate executable and writable
 segments. The [Linux ELF interface](https://github.com/torvalds/linux/blob/master/include/uapi/linux/elf.h)
 defines the target machine identifier and non-executable-stack header used here.
@@ -1326,3 +1327,20 @@ forms. Its tests compare these with an independent assembler, using the
 where an assembler would otherwise choose a shorter form. B-built executable
 fixtures check behavior separately. None of this chooses the compiler's B
 calling convention or supplies a complete source-to-native backend.
+
+### Host word operations
+
+The AMD manual's IDIV entry, printed pages 178-179, distinguishes signed
+quotient overflow from ordinary arithmetic flags: division raises a fault
+if its quotient cannot fit. The native operation selector therefore bypasses
+hardware division for the minimum word divided by -1. A zero divisor branches to a caller-owned error label. Non-integral
+results truncate toward zero, matching the existing host implementation.
+
+Language behavior and processor behavior need separate checks. The B manual's
+shift rule requires zero-filled vacant bits but leaves negative and overlarge
+counts undefined. BCC's host keeps its masked-count extension, except that a
+shift by the full word width returns zero. The experimental PDP-11 VM chooses
+zero for negative or overlarge counts instead. The 64-bit native selector
+follows the host policy; its tests compare ordinary B expressions as well as
+an independent arithmetic model. Neither extension is presented as a universal
+historical rule.
