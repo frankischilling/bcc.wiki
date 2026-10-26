@@ -1,6 +1,6 @@
 # Historical conformance references
 
-Implementation notes reflect [revision ab429c1](https://github.com/frankischilling/bcc/tree/ab429c14c5ac1f0684c6a853c6d35d22ef5cc4a4).
+Implementation notes reflect [revision 310968a](https://github.com/frankischilling/bcc/tree/310968ab331d3a39f385fbdbd6c97a563646a2b5).
 
 For reviewed primary-source findings, dialect distinctions, and access limits,
 see the [historical source review](https://github.com/frankischilling/bcc/wiki/SOURCE_REVIEW).
@@ -26,6 +26,13 @@ leave some negative division, remainder, and out-of-range shift behavior
 undefined. Keep implementation choices for those cases separate from
 conformance requirements. Section 4.1 leaves function argument evaluation
 order unspecified.
+
+BCC captures an assignment destination once, before evaluating its right-hand
+side. Its C-output builds make that sequence explicit rather than relying on
+C argument or assignment evaluation order. This matches the native record
+pipeline and keeps indexed updates consistent across builds. It is an
+implementation choice: section 4.11 defines the assignment result but does
+not establish a general left-to-right rule for every expression.
 
 ## Other primary sources
 
@@ -74,7 +81,7 @@ historical object-code reproduction as separate claims.
 
 ## Implemented checks and remaining limits
 
-See [the testing guide](https://github.com/frankischilling/bcc/blob/ab429c14c5ac1f0684c6a853c6d35d22ef5cc4a4/docs/testing.md) for host, assembly-source,
+See [the testing guide](https://github.com/frankischilling/bcc/blob/310968ab331d3a39f385fbdbd6c97a563646a2b5/docs/testing.md) for host, assembly-source,
 B-written bootstrap, and native PDP-11 commands. Host assembly output is
 compiled through the C backend, then assembled and executed by the tests.
 Function-valued variables, vector entries, conditional callees, and B EOF

@@ -1,6 +1,6 @@
 # Historical source review
 
-Implementation notes reflect [revision ab429c1](https://github.com/frankischilling/bcc/tree/ab429c14c5ac1f0684c6a853c6d35d22ef5cc4a4).
+Implementation notes reflect [revision 310968a](https://github.com/frankischilling/bcc/tree/310968ab331d3a39f385fbdbd6c97a563646a2b5).
 
 BCC uses Thompson's January 7, 1972 PDP-11 B manual as its language baseline.
 Other B manuals describe different machines, libraries, or later dialects. They
@@ -1208,7 +1208,7 @@ would miss this if they exercised only stdout and never closed an output file.
 
 ### The assembler boundary in a B-only rebuild
 
-The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/ab429c14c5ac1f0684c6a853c6d35d22ef5cc4a4/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
+The [first-edition assembler entry](https://github.com/frankischilling/bcc/blob/310968ab331d3a39f385fbdbd6c97a563646a2b5/pdp-11/unix-v1-docs/unix-commands-p1.md#asi)
 describes differences from PAL-11R, not GNU assembler syntax. Indirection uses
 `*`, immediate operands use `$`, and semicolons separate statements. Expressions
 use square brackets for grouping. The `^` operator copies the right operand's
@@ -1298,7 +1298,7 @@ come from the [ELF header](https://gabi.xinuos.com/elf/02-eheader.html) and
 [program-loading specification](https://gabi.xinuos.com/elf/07-pheader.html), not
 from the historical B manuals.
 
-The [B-written host image writer](https://github.com/frankischilling/bcc/blob/ab429c14c5ac1f0684c6a853c6d35d22ef5cc4a4/bootstrap/native/README.md) applies those
+The [B-written host image writer](https://github.com/frankischilling/bcc/blob/310968ab331d3a39f385fbdbd6c97a563646a2b5/bootstrap/native/README.md) applies those
 rules to fixed-address Linux x86-64 images with separate executable and writable
 segments. The [Linux ELF interface](https://github.com/torvalds/linux/blob/master/include/uapi/linux/elf.h)
 defines the target machine identifier and non-executable-stack header used here.
@@ -1344,3 +1344,22 @@ zero for negative or overlarge counts instead. The 64-bit native selector
 follows the host policy; its tests compare ordinary B expressions as well as
 an independent arithmetic model. Neither extension is presented as a universal
 historical rule.
+
+### Assignment destinations and C-output sequencing
+
+Thompson's section 4.11 defines assignment and compound-update results, but
+it does not establish a general evaluation order for all operands. BCC's
+native record pipeline captures the left destination before evaluating the
+right operand. The inspected `genxpr` routine in the contemporary
+[aap/b implementation](https://github.com/aap/b/blob/8779d9e8684d1daaa47c6fab1705194d732863bb/b.c) also emits
+its left subtree before its right subtree for these operations. That code
+is corroborating implementation evidence, not an additional rule in the
+1972 manual.
+
+The C-output builds now make BCC's destination-first policy explicit for
+ordinary and compound assignments. An indexed destination is evaluated
+once, and a right-side change to its index cannot redirect the store. The
+regressions use a two-element vector with valid indices under either order,
+so a differing result is observable without relying on an out-of-bounds
+access. The native corpus checks the same policy across all sixteen
+assignment forms.
