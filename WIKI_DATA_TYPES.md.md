@@ -1,6 +1,6 @@
 # Words and literals
 
-Implementation notes reflect [revision 2af00e1](https://github.com/frankischilling/bcc/tree/2af00e1f9d37c81b24479a7ca7acf8dacb185396).
+Implementation notes reflect [revision 5c1bc39](https://github.com/frankischilling/bcc/tree/5c1bc395267378c2e18aedfd9f177c7a2e06afbb).
 
 B has no declared integer, character, pointer, or Boolean types. It uses
 words, interpreted by each operation. Zero is false in a condition;
@@ -9,7 +9,7 @@ nonzero is true. Relational operations produce zero or one.
 The PDP-11 compiler uses 16-bit words. Host BCC supports `--word=host`,
 `--word=16`, and `--word=32`; the B-written bootstrap currently uses
 host-sized storage only. Choosing strict syntax does not by itself select
-16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/2af00e1f9d37c81b24479a7ca7acf8dacb185396/docs/cli.md) and
+16-bit arithmetic. See [CLI options](https://github.com/frankischilling/bcc/blob/5c1bc395267378c2e18aedfd9f177c7a2e06afbb/docs/cli.md) and
 [addressing limits](https://github.com/frankischilling/bcc/wiki/WIKI_ARRAYS_POINTERS.md).
 
 ## Names
