@@ -1,6 +1,6 @@
 # Control flow
 
-Implementation notes reflect [revision 25dd615](https://github.com/frankischilling/bcc/tree/25dd6152c692d77c89a5621f6a8fbde8229a2166).
+Implementation notes reflect [revision 90edd6e](https://github.com/frankischilling/bcc/tree/90edd6e3318e37dda344159b27c27a58eb0f9897).
 
 Strict B72 has `if`, `else`, `while`, `switch`, `case`, `goto`, and `return`.
 A body can be a single statement or a block. Declarations prefix the
@@ -53,13 +53,13 @@ main() {
 ```
 
 Nested switches have independent cases. See the
-[runnable nested-switch example](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/examples/b72/nested_switch.b).
+[runnable nested-switch example](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/examples/b72/nested_switch.b).
 
 `goto` accepts a label value, not just a literal label name. A label belongs
 to its function; do not branch into another function or try to resume an
 invocation that has already returned. Label cells are writable and retain their values across invocations of the
 function. The host, bootstrap, and native backends check this behavior.
-See the [runnable label-cell example](https://github.com/frankischilling/bcc/blob/25dd6152c692d77c89a5621f6a8fbde8229a2166/examples/b72/label_cells.b).
+See the [runnable label-cell example](https://github.com/frankischilling/bcc/blob/90edd6e3318e37dda344159b27c27a58eb0f9897/examples/b72/label_cells.b).
 
 A value return is `return(value);`, including the parentheses. A bare
 `return;` is valid when the caller does not depend on a result.
