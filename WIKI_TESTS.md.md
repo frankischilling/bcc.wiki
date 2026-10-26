@@ -1,8 +1,8 @@
 # Tests
 
-Implementation notes reflect [revision f8b62de](https://github.com/frankischilling/bcc/tree/f8b62ded2852db720a729aab5ad88ffd202ac894).
+Implementation notes reflect [revision e1d42c1](https://github.com/frankischilling/bcc/tree/e1d42c1c78be2d8fa3a4c18ab5d35cbb56466935).
 
-The [testing guide](https://github.com/frankischilling/bcc/blob/f8b62ded2852db720a729aab5ad88ffd202ac894/docs/testing.md) is the command reference for the host,
+The [testing guide](https://github.com/frankischilling/bcc/blob/e1d42c1c78be2d8fa3a4c18ab5d35cbb56466935/docs/testing.md) is the command reference for the host,
 assembly-source, B-written bootstrap, fast PDP-11, and full Unix V1 checks.
 Use `make test` for the complete host suite rather than treating one shell
 script as the entire test matrix.
@@ -32,6 +32,11 @@ arbitrary fenced fragments or shell instructions from a guide. JSON metadata
 records expected output, optional input and exit status, and backend flags.
 When adding an example, derive its expected behavior from the relevant
 source or documented implementation choice before recording the result.
+
+The staged assembly runtime has a separate copy-refresh regression check:
+`python3 tests/test_staged_runtime.py`. It removes or replaces each runtime
+copy in a temporary stage and verifies that rebuilding restores the canonical
+bytes. It does not alter the installed stage.
 
 ## Regression coverage
 
